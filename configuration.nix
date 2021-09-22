@@ -8,7 +8,6 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
-      ./security/yubikey.nix
       ./modules/users.nix
       ./home/default.nix
     ];
@@ -23,11 +22,11 @@
   # Define on which hard drive you want to install Grub.
   # boot.loader.grub.device = "/dev/sda"; # or "nodev" for efi only
 
-  # networking.hostName = "nixos"; # Define your hostname.
+  networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
   # Set your time zone.
-  # time.timeZone = "Europe/Amsterdam";
+  time.timeZone = "Europe/Berlin";
 
   # The global useDHCP flag is deprecated, therefore explicitly set to false here.
   # Per-interface useDHCP will be mandatory in the future, so this generated config
@@ -47,13 +46,17 @@
   # };
 
   services = {
+    openssh = {
+      enable = true;
+    };
     xserver = {
       enable = true;
       layout = "de";
       desktopManager = {
-        gnome.enable = true;
+        plasma5 = {
+          enable = true;
+        };
       };
-      displayManager.gdm.enable = true;
     };
   };
 
