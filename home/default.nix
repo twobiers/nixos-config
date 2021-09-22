@@ -12,12 +12,10 @@ in
 {
   imports = [
     "${home-manager}/nixos"
-#    "${fetchTarball "https://github.com/msteen/nixos-vscode-server/tarball/master"}/modules/vscode-server/home.nix"
   ];
 
   nixpkgs.config.allowUnfree = true;
   home-manager.useGlobalPkgs = true;
-#  services.vscode-server.enable = true;
   
   home-manager.users.tobi = { ... }: {
     imports = lib.mapAttrsToList tobiToImport (lib.filterAttrs filterCaches (builtins.readDir tobiFolder));

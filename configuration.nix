@@ -10,6 +10,7 @@
       ./hardware-configuration.nix
       ./modules/users.nix
       ./home/default.nix
+      ./default.nix
     ];
 
   # Use the GRUB 2 boot loader.
@@ -33,6 +34,8 @@
   # replicates the default behaviour.
   networking.useDHCP = false;
   networking.interfaces.ens33.useDHCP = true;
+
+  nixpkgs.config.allowUnfree = true;
 
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
@@ -92,16 +95,6 @@
      curl
      lsof
   ];
-
-  fonts = {
-    fontDir.enable = true;
-    enableGhostscriptFonts = true;
-    fonts = with pkgs; [
-      hack-font
-      source-code-pro
-      unifont
-    ];
-  };
 
   virtualisation = {
     docker.enable = true;
