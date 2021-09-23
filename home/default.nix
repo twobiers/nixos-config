@@ -14,10 +14,12 @@ in
     "${home-manager}/nixos"
   ];
 
-  nixpkgs.config.allowUnfree = true;
-  home-manager.useGlobalPkgs = true;
-  
-  home-manager.users.tobi = { ... }: {
-    imports = lib.mapAttrsToList tobiToImport (lib.filterAttrs filterCaches (builtins.readDir tobiFolder));
+  config = {
+    nixpkgs.config.allowUnfree = true;
+    home-manager.useGlobalPkgs = true;
+    
+    home-manager.users.tobi = { ... }: {
+      imports = lib.mapAttrsToList tobiToImport (lib.filterAttrs filterCaches (builtins.readDir tobiFolder));
+    };
   };
 }

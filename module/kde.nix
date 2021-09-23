@@ -1,17 +1,19 @@
 { lib, config, pkgs, ... }:
 
 {
-    environment.systemPackages = with pkgs; [
-        kde-gtk-config
-    ];
-    services = {
-        xserver = {
-            desktopManager = {
-                plasma5 = {
-                    enable = true;
+    config = {
+        environment.systemPackages = with pkgs; [
+            kde-gtk-config
+        ];
+        services = {
+            xserver = {
+                desktopManager = {
+                    plasma5 = {
+                        enable = true;
+                    };
                 };
+                displayManager.sddm.enable = true;
             };
-            displayManager.sddm.enable = true;
         };
     };
 }
