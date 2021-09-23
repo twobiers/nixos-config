@@ -1,6 +1,9 @@
 { lib, config, pkgs, ... }:
 
 {
+    environment.systemPackages = with pkgs; [
+        kde-gtk-config
+    ];
     services = {
         xserver = {
             desktopManager = {
