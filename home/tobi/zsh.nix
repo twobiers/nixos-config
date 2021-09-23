@@ -1,10 +1,11 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let 
     environment.pathsToLink = [ "/share/zsh" ];
 in
 {
     config = {        
         programs.zsh = {
+            # initExtraBeforeCompInit = "source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
             enable = true;
             enableAutosuggestions = true;
             enableCompletion = true;
@@ -15,7 +16,7 @@ in
             oh-my-zsh = {
                 enable = true;
                 plugins = [ "git" "sudo" "docker" "docker-compose" "zsh-completions" "systemd" "systemadmin" "kubectl" ];
-                theme = "cloud";
+                theme = "powerlevel10k";
             };
             plugins = [
                 {
@@ -35,6 +36,16 @@ in
                         rev = "0.7.1";
                         sha256 = "03r6hpb5fy4yaakqm3lbf4xcvd408r44jgpv4lnzl9asp4sb9qc0";
                     };
+                }
+                {
+                    name = "powerlevel10k";
+                    src = pkgs.zsh-powerlevel10k;
+                    file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
+                }
+                {
+                    name = "powerlevel10k-config";
+                    src = lib.cleanSource ./p10k-config;
+                    file = "p10k.zsh";
                 }
             ];
         };

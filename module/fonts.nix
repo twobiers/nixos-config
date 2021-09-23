@@ -20,6 +20,7 @@
         roboto
         source-code-pro
         jetbrains-mono
+        powerline-fonts
 
         font-awesome
 
