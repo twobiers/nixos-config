@@ -9,6 +9,7 @@
       extraGroups = [
         "wheel"
         "networkmanager"
+        "docker"
       ];
       createHome = true;
       description = "Tobias Hund";
