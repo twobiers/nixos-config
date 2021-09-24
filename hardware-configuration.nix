@@ -4,20 +4,27 @@
 { config, lib, pkgs, modulesPath, ... }:
 
 {
-  imports = [ ];
+  imports =
+    [ (modulesPath + "/installer/scan/not-detected.nix")
+    ];
 
-  boot.initrd.availableKernelModules = [ "ata_piix" "mptspi" "uhci_hcd" "ehci_pci" "sd_mod" "sr_mod" ];
+  boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "usb_storage" "sd_mod" ];
   boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ ];
+  boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/4a20ab4d-9d3c-43a6-aefd-2543cb1c8cbc";
+    { device = "/dev/disk/by-uuid/8e86918b-371e-4f4f-b22d-e4bd73fbd054";
       fsType = "ext4";
     };
 
+  fileSystems."/boot" =
+    { device = "/dev/disk/by-uuid/1016-2AE6";
+      fsType = "vfat";
+    };
+
   swapDevices =
-    [ { device = "/dev/disk/by-uuid/4925d301-e78b-4546-98c3-d0e6e3cbaaaf"; }
+    [ { device = "/dev/disk/by-uuid/2fbbb1d5-d271-4bbd-b312-01a300e7f5c1"; }
     ];
 
 }

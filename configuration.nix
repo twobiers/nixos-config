@@ -4,18 +4,15 @@
   imports =
     [
       ./hardware-configuration.nix
-      ./modules/users.nix
-      ./home/default.nix
       ./default.nix
     ];
 
   config = {
     # Use the GRUB 2 boot loader.
-    boot.loader.grub.enable = true;
-    boot.loader.grub.version = 2;
-    boot.loader.grub.device = "/dev/sda";
+    boot.loader.systemd-boot.enable = true;
 
     networking.hostName = "nixos"; # Define your hostname.
+    networking.networkmanager.enable = true;
 
     # Set your time zone.
     time.timeZone = "Europe/Berlin";
@@ -32,7 +29,6 @@
 
     virtualisation = {
       docker.enable = true;
-      vmware.guest.enable = true;
     };
 
     # This value determines the NixOS release from which the default
