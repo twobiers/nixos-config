@@ -13,6 +13,8 @@
 
     networking.hostName = "nixos"; # Define your hostname.
     networking.networkmanager.enable = true;
+    networking.firewall.enable = false;
+    networking.firewall.allowedTCPPorts = [ 24800 3389 ];
 
     # Set your time zone.
     time.timeZone = "Europe/Berlin";
