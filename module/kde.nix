@@ -12,7 +12,10 @@
                         enable = true;
                     };
                 };
-                displayManager.sddm.enable = true;
+                displayManager.sddm = {
+                    enable = true;
+                    theme = "breeze";
+                };
             };
         };
     };

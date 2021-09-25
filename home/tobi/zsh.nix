@@ -15,8 +15,7 @@ in
             };
             oh-my-zsh = {
                 enable = true;
-                plugins = [ "git" "sudo" "docker" "docker-compose" "zsh-completions" "systemd" "systemadmin" "kubectl" ];
-                theme = "powerlevel10k";
+                plugins = [ "git" "sudo" "docker" "docker-compose" "systemd" "systemadmin" "kubectl" ];
             };
             plugins = [
                 {

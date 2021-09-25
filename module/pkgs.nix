@@ -15,6 +15,7 @@
             usbutils
             curl
             lsof
+            nodejs-14_x
         ];
     };
 }
