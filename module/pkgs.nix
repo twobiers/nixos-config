@@ -14,7 +14,6 @@
             usbutils
             curl
             lsof
-            barrier
         ];
     };
 }

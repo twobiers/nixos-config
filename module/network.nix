@@ -7,6 +7,9 @@
                 "1.1.1.1"
                 "2606:470dd0:4700:1111"
             ];
+            hostName = "nixos"; # Define your hostname.
+            networkmanager.enable = true;
+            firewall.enable = false;
         };
     };
 }
