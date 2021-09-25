@@ -35,21 +35,24 @@ let
       --allow-images \
       --no-actions
   '';
+
+  waybarPackage = (pkgs.waybar.override { withMediaPlayer = true; });
 in
 {
     home.keyboard.layout = "de";
+    services.playerctld.enable = true;
 
     programs.waybar = {
         enable = true;
         systemd.enable = false; # Is started through Sway startup, otherwise it doubles the fun
-        package = (pkgs.waybar.override { withMediaPlayer = true; });
+        package = waybarPackage;
         settings = [{
             layer = "top";
             position = "top";
             height = 32;
-            modules-left = ["sway/workspaces" "sway/mode" "custom/media" "custom/spotify"];
+            modules-left = ["sway/workspaces" "sway/mode" ];
             modules-center = ["sway/window"];
-            modules-right = ["tray" "pulseaudio" "network" "cpu" "memory" "temperature" "backlight" "battery" "clock"];
+            modules-right = [ "custom/media" "tray" "pulseaudio" "network" "cpu" "memory" "temperature" "backlight" "battery" "clock"];
             modules = {
                 "sway/workspaces" = {
                     disable-scroll = true;
@@ -105,36 +108,6 @@ in
                     scroll-step = 1;
                     on-click = "pavucontrol";
                 };
-                "custom/spotify" = {
-                    format = "{}";
-                    # Complexy Hexy version
-                    exec = ''#!/usr/bin/env bash
-                        media=$(playerctl -p spotify metadata -f "{{artist}} - {{title}}")
-                        player_status=$(playerctl -p spotify status)
-
-                        if [[ $player_status = "Playing" ]]
-                        then
-                            song_status=' '
-                            echo -e "$song_status $media"
-                        elif [[ $player_status = "Paused" ]]
-                        then
-                            song_status=' '
-                            echo -e "$song_status $media"
-                        else
-                            song_status=' Spotify'
-                            echo -e "$song_status"
-                        fi
-                    '';
-                    # Easy lowbob pleb version
-                    #exec  = "playerctl metadata -f \"{{artist}} - {{title}}\"";
-                    interval = 1;
-                    exec-if = "pgrep spotify";
-                    on-click = "playerctl play-pause";
-                    on-scroll-up = "playerctl next";
-                    on-scroll-down = "playerctl previous";
-                    min-length = 20;
-                    maxi-lenght = 50;
-                };
                 "custom/media" = {
                     format = "{icon} {}";
                     return-type = "json";
@@ -143,8 +116,13 @@ in
                         spotify = "";
                         default = "🎜";
                     };
-                    "escape" = true;
-                    "exec" = "$HOME/.config/waybar/mediaplayer.py 2> /dev/null";
+                    # playerctl play-pause not working, so this hacky version
+                    on-click = "playerctl play-pause";
+                    on-scroll-up = "playerctl next";
+                    on-scroll-down = "playerctl previous";
+                    escape = true;
+                    #interval = 1;
+                    exec = "${waybarPackage}/bin/waybar-mediaplayer.py 2> /dev/null";
                 };
                 "battery" = {
                     bat = "BAT0";
@@ -284,6 +262,5 @@ in
         wofi
         slurp
         grim
-        waybar
     ];
 }

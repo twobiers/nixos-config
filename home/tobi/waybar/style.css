@@ -104,6 +104,11 @@ window#waybar.hidden {
     color: #2a5c45;
 }
 
+#custom-media {
+    background: #66cc99;
+    color: #2a5c45;
+}
+
 .custom-spotify {
     background: #15dc64;
 }
