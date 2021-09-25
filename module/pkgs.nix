@@ -1,9 +1,10 @@
 { config, pkgs, ... }:
 
 {
-    config = {
+    config = {   
+        # Not in the FOSS church, allowing globally
         nixpkgs.config.allowUnfree = true;
-    
+        
         environment.systemPackages = with pkgs; [
             vim 
             wget

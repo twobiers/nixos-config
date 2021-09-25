@@ -15,11 +15,14 @@ in
   ];
 
   config = {
-    nixpkgs.config.allowUnfree = true;
+    nixpkgs.config = import ./nixpkgs-config.nix;
     home-manager.useGlobalPkgs = true;
     
     home-manager.users.tobi = { ... }: {
       imports = lib.mapAttrsToList tobiToImport (lib.filterAttrs filterCaches (builtins.readDir tobiFolder));
+      config = {
+        xdg.configFile."nixpkgs/config.nix".source = ./nixpkgs-config.nix;
+      };
     };
   };
 }
