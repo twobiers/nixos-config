@@ -21,6 +21,7 @@
         server string = nixos
         netbios name = nixos
         smb encrypt = required
+        allow insecure wide links = yes 
       '';
       shares = {
         homes = {
@@ -28,6 +29,8 @@
           "read only" = "no";
           "guest ok" = "no";
           comment = "Home Shares";
+          "follow symlinks" = "yes";
+          "wide links" = "yes";
         };
       };
     };    
