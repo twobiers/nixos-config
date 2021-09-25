@@ -10,6 +10,7 @@
         "wheel"
         "networkmanager"
         "docker"
+        "audio"
       ];
       createHome = true;
       description = "Tobias Hund";

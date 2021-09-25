@@ -21,7 +21,8 @@
         source-code-pro
         jetbrains-mono
         powerline-fonts
-
+        
+        (nerdfonts.override { fonts = [ "FiraCode" "DroidSansMono" "AnonymousPro" "Ubuntu" "UbuntuMono" ]; })
         font-awesome
 
         material-icons

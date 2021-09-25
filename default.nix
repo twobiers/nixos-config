@@ -17,7 +17,7 @@ in
 
   config = {
     module = {
-      kde.enable = true;
+      kde.enable = false;
       barrier.enable = true;
       samba.enable = true;
       vscode.enable = true;
