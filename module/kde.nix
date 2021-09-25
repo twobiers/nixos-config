@@ -1,7 +1,14 @@
 { lib, config, pkgs, ... }:
-
+with lib;
+let
+  cfg = config.module.kde;
+in 
 {
-    config = {
+    options.module.kde = {
+        enable = mkEnableOption "KDE Desktop";
+    };
+
+    config = mkIf cfg.enable {
         environment.systemPackages = with pkgs; [
             kde-gtk-config
         ];

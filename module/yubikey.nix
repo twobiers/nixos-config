@@ -1,7 +1,13 @@
 { lib, config, pkgs, ... }:
-
+with lib;
+let
+  cfg = config.module.yubikey;
+in 
 {
-    config = {
+    options.module.yubikey = {
+        enable = mkEnableOption "YubiKey";
+    };
+    config = mkIf cfg.enable {
         environment.systemPackages = with pkgs; [
             yubikey-personalization
         ];

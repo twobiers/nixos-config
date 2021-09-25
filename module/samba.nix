@@ -1,7 +1,13 @@
-{ lib, config, pkgs, ...}:
-
+{ lib, config, pkgs, ... }:
+with lib;
+let
+  cfg = config.module.samba;
+in 
 {
-  config = {
+    options.module.samba = {
+        enable = mkEnableOption "Samba";
+    };
+  config = mkIf cfg.enable {
     networking.firewall.allowedTCPPorts = [ 445 139 ];
     networking.firewall.allowedUDPPorts = [ 137 138 ];
 
