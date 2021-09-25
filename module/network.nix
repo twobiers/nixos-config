@@ -8,7 +8,12 @@
                 "2606:470dd0:4700:1111"
             ];
             hostName = "nixos"; # Define your hostname.
-            networkmanager.enable = true;
+            networkmanager = {
+                enable = true;
+                wifi = {
+                    powersave = false;
+                };
+            };
             firewall.enable = false;
         };
     };
