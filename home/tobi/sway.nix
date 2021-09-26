@@ -85,19 +85,22 @@ in
                     format = "{percent}% {icon}";
                     states = [ 0 50 ];
                     format-icons = [ "" "" ];
+                    on-click-right = "exec brightnessctl set +2%";
+                    on-click-left = "exec brightnessctl set 2%-";
                 };
                 "network" = {
                     format-wifi = "{essid} ({signalStrength}%) ";
                     format-ethernet = "{ifname}: {ipaddr}/{cidr} ";
                     format-disconnected = "Disconnected ⚠";
                     interval = 7;
+                    on-click = "${pkgs.networkmanagerapplet}/bin/nm-connection-editor";
                 };
                 "pulseaudio" = {
-                    format = "{volume}% {icon} {format_source}";
+                    format = "{volume}% {icon}";
                     format-bluetooth = "{volume}% {icon}";
                     format-source = "Mic ";
                     format-source-muted = "Mic ";
-                    format-muted = "ﱝ";
+                    format-muted = " | {format_source}";
                     format-icons = {
                         headphone = "";
                         hands-free = "וֹ";
@@ -110,7 +113,6 @@ in
                     scroll-step = 1;
                     on-click = "pavucontrol";
                 };
-                
                 "custom/media" = {
                     format = "{icon} {}";
                     return-type = "json";
@@ -245,7 +247,7 @@ in
                 "XF86AudioRaiseVolume" = "exec 'pactl set-sink-volume @DEFAULT_SINK@ +1%'";
                 "XF86AudioLowerVolume" = "exec 'pactl set-sink-volume @DEFAULT_SINK@ -1%'";
                 "XF86AudioMute" = "exec 'pactl set-sink-mute @DEFAULT_SINK@ toggle'";
-                "XF86XAudioMicMute" = "exec 'pactl set-source-mute @DEFAULT_SOURCE@ toggle'";
+                "XF86AudioMicMute" = "exec 'pactl set-source-mute @DEFAULT_SOURCE@ toggle'";
             };
             assigns = {
                 "${ws1}" = [{ window_role = "browser"; }];

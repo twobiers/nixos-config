@@ -1,3 +1,5 @@
+{ config, lib, pkgs, ...}:
+
 {
     config = {
         networking = {
@@ -17,6 +19,9 @@
                 wifi = {
                     powersave = false;
                 };
+                packages = with pkgs; [
+                    networkmanagerapplet
+                ];
             };
             firewall.enable = false;
         };
