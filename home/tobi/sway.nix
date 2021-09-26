@@ -93,13 +93,15 @@ in
                     interval = 7;
                 };
                 "pulseaudio" = {
-                    format = "{volume}% {icon}";
+                    format = "{volume}% {icon} {format_source}";
                     format-bluetooth = "{volume}% {icon}";
-                    format-muted = "";
+                    format-source = "Mic ";
+                    format-source-muted = "Mic ";
+                    format-muted = "ﱝ";
                     format-icons = {
                         headphone = "";
-                        hands-free = "";
-                        headset = "";
+                        hands-free = "וֹ";
+                        headset = "";
                         phone = "";
                         portable = "";
                         car = "";
@@ -108,6 +110,7 @@ in
                     scroll-step = 1;
                     on-click = "pavucontrol";
                 };
+                
                 "custom/media" = {
                     format = "{icon} {}";
                     return-type = "json";
@@ -235,6 +238,14 @@ in
                 "${mod}+Shift+e" = "exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -b 'Yes, exit sway' 'swaymsg exit'";
 
                 "${mod}+r" = "mode resize";
+
+                "XF86MonBrightnessDown" = "exec brightnessctl set 2%-";
+                "XF86MonBrightnessUp" = "exec brightnessctl set +2%";
+
+                "XF86AudioRaiseVolume" = "exec 'pactl set-sink-volume @DEFAULT_SINK@ +1%'";
+                "XF86AudioLowerVolume" = "exec 'pactl set-sink-volume @DEFAULT_SINK@ -1%'";
+                "XF86AudioMute" = "exec 'pactl set-sink-mute @DEFAULT_SINK@ toggle'";
+                "XF86XAudioMicMute" = "exec 'pactl set-source-mute @DEFAULT_SOURCE@ toggle'";
             };
             assigns = {
                 "${ws1}" = [{ window_role = "browser"; }];

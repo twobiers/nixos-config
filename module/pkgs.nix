@@ -17,6 +17,7 @@
             lsof
             nodejs-14_x
             playerctl
+            brightnessctl
         ];
     };
 }
