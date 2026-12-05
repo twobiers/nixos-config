@@ -8,6 +8,7 @@ in
 {
   imports = [
     ./gnome.nix
+    ./apps.nix
     ./audio
   ];
 
@@ -18,6 +19,7 @@ in
     my.kitty.enable = lib.mkDefault true;
     my.desktop.gnome.enable = lib.mkDefault true;
     my.desktop.audio.enable = lib.mkDefault true;
+    my.desktop.apps.enable = lib.mkDefault true;
     my.vscode.enable = lib.mkDefault true;
   };
 }

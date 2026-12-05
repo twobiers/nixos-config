@@ -12,7 +12,6 @@
     ./desktop
     ./dev.nix
     ./micro
-    ./zellij.nix
     ./vscode
     ./opencode
     ./agent-skills

@@ -29,8 +29,15 @@ in
 
     home.sessionVariables = {
       EDITOR = "micro";
+      VISUAL = "micro";
       MANPAGER = "sh -c 'col -bx | bat -l man -p'";
       MANROFFOPT = "-c";
+    };
+
+    # Same for apps started from the desktop, not a shell.
+    systemd.user.sessionVariables = {
+      EDITOR = "micro";
+      VISUAL = "micro";
     };
 
     home.packages = [ pkgs.zsh-completions ];
