@@ -1,8 +1,6 @@
 # Ubuntu desktop, Home Manager standalone.
 #
-# Migration state: chezmoi still owns most dotfiles here. Turn on a `my.*`
-# module only after removing the matching files from chezmoi (or adding them
-# to .chezmoiignore), otherwise the two tools fight over the same files.
+# Nix is the default here; chezmoi only keeps what has not been migrated yet.
 { ... }:
 {
   # Home Manager on a non-NixOS distro (XDG data dirs, locale archive, ...).
@@ -11,7 +9,6 @@
   my = {
     shell.enable = true;
     git.enable = true;
-    desktop.enable = false;
   };
 
   home.stateVersion = "26.11"; # Set once at install time; do not bump.

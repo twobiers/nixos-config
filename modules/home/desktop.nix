@@ -1,4 +1,5 @@
-# Graphical user environment: fonts, terminal, GUI apps. Enabled by the
+# Graphical user environment: fonts, terminal, GUI apps.
+# On non-NixOS hosts this needs the GPU driver setup (see README). Enabled by the
 # desktop/laptop profiles; headless hosts leave it off.
 { config, lib, ... }:
 let
@@ -9,13 +10,6 @@ in
 
   config = lib.mkIf cfg.enable {
     my.fonts.enable = lib.mkDefault true;
-
-    programs.ghostty = {
-      enable = true;
-      settings = {
-        font-family = "JetBrainsMono Nerd Font";
-        font-size = 11;
-      };
-    };
+    my.kitty.enable = lib.mkDefault true;
   };
 }

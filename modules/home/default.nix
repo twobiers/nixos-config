@@ -10,6 +10,7 @@
     ./git.nix
     ./desktop.nix
     ./fonts.nix
+    ./kitty
     ./nano.nix
     ./kubernetes
   ];
