@@ -1,0 +1,18 @@
+# Who can decrypt which secrets file.
+# User key:  age-keygen -y ~/.config/sops/age/keys.txt
+# Host key:  ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+# After changing recipients: sops updatekeys secrets/<file>.yaml
+keys:
+  - &user_tobi age1ek30epcpch76j9llch0tt5r9re735cw35cd806tc6z2qfa8vx5jq6mt5av
+  # - &host_sandbox-vm age1...
+
+creation_rules:
+  - path_regex: secrets/personal\.yaml$
+    key_groups:
+      - age: [*user_tobi]
+  - path_regex: secrets/work\.yaml$
+    key_groups:
+      - age: [*user_tobi]
+  - path_regex: secrets/hosts/[^/]+\.yaml$
+    key_groups:
+      - age: [*user_tobi] # add the host key here per host

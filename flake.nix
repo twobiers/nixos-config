@@ -1,0 +1,58 @@
+{
+  description = "tobi's NixOS + Home Manager configuration";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    inputs@{ self, nixpkgs, ... }:
+    let
+      myLib = import ./lib { inherit inputs; };
+      hosts = import ./hosts;
+
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f (myLib.mkPkgs system));
+    in
+    {
+      # `home-manager switch --flake .` / `nh home switch .` pick "$USER@$HOST" automatically.
+      homeConfigurations = myLib.mkHomeConfigurations hosts;
+      # `nixos-rebuild switch --flake .` / `nh os switch .` pick "$HOST" automatically.
+      nixosConfigurations = myLib.mkNixosConfigurations hosts;
+
+      overlays = import ./overlays { inherit inputs; };
+      packages = forAllSystems (pkgs: import ./pkgs pkgs);
+      formatter = forAllSystems (pkgs: pkgs.nixfmt-tree);
+
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShellNoCC {
+          packages = with pkgs; [
+            age
+            just
+            nh
+            nixd
+            nixfmt-tree
+            sops
+            ssh-to-age
+          ];
+        };
+      });
+
+      # `nix flake check` builds every host that matches the current system.
+      checks = forAllSystems (pkgs: myLib.mkChecks pkgs.stdenv.hostPlatform.system self);
+    };
+}
