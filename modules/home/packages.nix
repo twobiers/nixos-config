@@ -22,6 +22,20 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Also sets RIPGREP_CONFIG_PATH, without which rg ignores its config file.
+    programs.ripgrep = {
+      enable = true;
+      arguments = [
+        # Don't flood the terminal with long lines; show a preview instead.
+        "--max-columns=150"
+        "--max-columns-preview"
+        "--type-add=web:*.{html,css,js}*"
+        "--glob=!git/*"
+        "--colors=line:style:bold"
+        "--smart-case"
+      ];
+    };
+
     home.packages =
       (with pkgs; [
         age
@@ -31,7 +45,6 @@ in
         fzf
         gh
         jq
-        ripgrep
         starship # binary only for now; config moves with the shell module
         yq-go
         zoxide

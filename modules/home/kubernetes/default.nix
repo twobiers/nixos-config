@@ -57,5 +57,7 @@ in
     programs.zsh.initContent = ''
       source ${./kubernetes.zsh}
     '';
+
+    home.file.".kube/kubie.yaml".source = ./kubie.yaml;
   };
 }

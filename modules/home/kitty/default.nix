@@ -53,6 +53,11 @@ in
     xdg.configFile = {
       "kitty/open-actions.conf".source = ./open-actions.conf;
       "kitty/shaders/dim-inactive-lighter.pipeline".source = ./dim-inactive-lighter.pipeline;
+      # Default terminal for xdg-terminal-exec (used by GNOME and others).
+      "xdg-terminals.list".text = "kitty.desktop\n";
     };
+
+    # "Open in kitty" in Nautilus' context menu (needs python3-nautilus / nautilus-python).
+    xdg.dataFile."nautilus-python/extensions/open-in-kitty.py".source = ./open-in-kitty.py;
   };
 }

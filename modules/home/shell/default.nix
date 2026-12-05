@@ -42,10 +42,7 @@ in
       MANROFFOPT = "-c";
     };
 
-    home.packages = with pkgs; [
-      micro
-      zsh-completions
-    ];
+    home.packages = [ pkgs.zsh-completions ];
 
     programs.zsh = {
       enable = true;

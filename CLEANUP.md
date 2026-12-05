@@ -28,6 +28,13 @@ Restore one by moving it back and removing the module that owns the path.
       host list now in `secrets/personal.yaml`)
 - [ ] `~/.ssh/askpass.pre-hm`, `~/.ssh/askpass.allow.pre-hm`: ssh (work-only
       now, in `secrets/work.yaml`; unused on personal machines)
+- [ ] simple dotfiles (2026-12-05): `~/.sqliterc.pre-hm`,
+      `~/.config/micro/settings.json.pre-hm`,
+      `~/.config/micro/colorschemes/github-dark.micro.pre-hm`,
+      `~/.config/zellij/config.kdl.pre-hm`, `~/.config/keyhint/spotify.toml.pre-hm`,
+      `~/.config/xdg-terminals.list.pre-hm`,
+      `~/.local/share/nautilus-python/extensions/open-in-kitty.py.pre-hm`,
+      `~/.scripts/git-{aliases,fzf-branch,fzf-checkout}.pre-hm`
 
 ```sh
 rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
@@ -36,7 +43,12 @@ rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
   ~/.config/starship.toml.pre-hm ~/.config/zsh.pre-hm \
   ~/.config/kitty.pre-hm ~/.local/share/applications/kitty*.desktop.pre-hm \
   ~/.ssh/config.pre-hm ~/.ssh/config.private.pre-hm ~/.ssh/askpass.pre-hm \
-  ~/.ssh/askpass.allow.pre-hm
+  ~/.ssh/askpass.allow.pre-hm ~/.sqliterc.pre-hm \
+  ~/.config/micro/settings.json.pre-hm ~/.config/micro/colorschemes/*.pre-hm \
+  ~/.config/zellij/config.kdl.pre-hm ~/.config/keyhint/spotify.toml.pre-hm \
+  ~/.config/xdg-terminals.list.pre-hm \
+  ~/.local/share/nautilus-python/extensions/open-in-kitty.py.pre-hm \
+  ~/.scripts/git-*.pre-hm
 ```
 
 Home Manager itself backs up with the suffix `.hm-backup` (`just switch`);
@@ -59,8 +71,11 @@ check for those after each migration step:
       closing every kitty window started from it (check:
       `pgrep -af kitty.app`).
 
+- [ ] `~/.local/bin/zellij.pre-hm`: manually installed zellij 0.46.1 (Nix has
+      0.46.0 until nixpkgs catches up)
+
 ```sh
-rm -rf ~/.local/kitty.app
+rm -rf ~/.local/kitty.app ~/.local/bin/zellij.pre-hm
 ```
 
 ## Superseded binaries (need sudo)
@@ -74,6 +89,14 @@ Nix versions.
 ```sh
 sudo rm /usr/local/bin/yq /usr/local/bin/sops
 ```
+
+## Not managed yet
+
+- [ ] `~/.scripts/`: still on PATH. Holds scripts chezmoi never managed
+      (`auth-ihbr-cluster{,.ps1}`, `git-editor`, `opencode`, `prox/`,
+      `start-sway.sh`) plus `sync-spotify.sh` and `vscode-sync` (chezmoi).
+      Sort out: keep, move into modules, or delete.
+- [ ] `~/.local/bin/keyhint`: not in nixpkgs; package it in `pkgs/` or keep.
 
 ## Packages installed twice (apt + Nix)
 

@@ -7,9 +7,12 @@
     ./packages.nix
     ./secrets.nix
     ./shell
-    ./git.nix
+    ./git
     ./ssh.nix
-    ./desktop.nix
+    ./desktop
+    ./dev.nix
+    ./micro
+    ./zellij.nix
     ./fonts.nix
     ./kitty
     ./nano.nix

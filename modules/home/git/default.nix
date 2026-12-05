@@ -3,11 +3,12 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
   cfg = config.my.git;
-  commonSecrets = ../../secrets/common.yaml;
+  commonSecrets = ../../../secrets/common.yaml;
   gitDir = "${config.xdg.configHome}/git";
 in
 {
@@ -43,6 +44,30 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Helper commands, callable as `git aliases`, `git fzf-branch`, `git fzf-checkout`.
+    home.packages =
+      map
+        (
+          name:
+          pkgs.writeShellApplication {
+            inherit name;
+            runtimeInputs = with pkgs; [
+              git
+              fzf
+              gawk
+              gnused
+              gnugrep
+              less
+            ];
+            text = builtins.readFile ./${name}.sh;
+          }
+        )
+        [
+          "git-aliases"
+          "git-fzf-branch"
+          "git-fzf-checkout"
+        ];
+
     sops.secrets =
       lib.mapAttrs' (
         _: secret:
