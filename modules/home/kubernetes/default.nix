@@ -54,6 +54,16 @@ in
       kubectx = "kubie ctx";
     };
 
+    # Oh My Zsh's full kubectl alias set and cached completion, on top of the
+    # curated aliases above (which match its names).
+    programs.zsh.plugins = [
+      {
+        name = "omz-kubectl";
+        src = pkgs.oh-my-zsh;
+        file = "share/oh-my-zsh/plugins/kubectl/kubectl.plugin.zsh";
+      }
+    ];
+
     programs.zsh.initContent = ''
       source ${./kubernetes.zsh}
     '';

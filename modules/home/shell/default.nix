@@ -88,6 +88,35 @@ in
       fastSyntaxHighlighting.enable = true;
 
       plugins = [
+        # Oh My Zsh's git aliases (gp, gst, gco, ...); its lib/git.zsh
+        # provides git_current_branch, which several of them call.
+        {
+          name = "omz-lib-git";
+          src = pkgs.oh-my-zsh;
+          file = "share/oh-my-zsh/lib/git.zsh";
+        }
+        {
+          name = "omz-git";
+          src = pkgs.oh-my-zsh;
+          file = "share/oh-my-zsh/plugins/git/git.plugin.zsh";
+        }
+        # Host completion from ~/.ssh/config, and sc-*/scu-* systemctl aliases.
+        {
+          name = "omz-ssh";
+          src = pkgs.oh-my-zsh;
+          file = "share/oh-my-zsh/plugins/ssh/ssh.plugin.zsh";
+        }
+        {
+          name = "omz-systemd";
+          src = pkgs.oh-my-zsh;
+          file = "share/oh-my-zsh/plugins/systemd/systemd.plugin.zsh";
+        }
+        # Podman aliases and completion; does nothing where podman (apt) isn't installed.
+        {
+          name = "omz-podman";
+          src = pkgs.oh-my-zsh;
+          file = "share/oh-my-zsh/plugins/podman/podman.plugin.zsh";
+        }
         {
           name = "you-should-use";
           src = pkgs.zsh-you-should-use;
@@ -106,6 +135,14 @@ in
       };
 
       initContent = lib.mkMerge [
+        # Oh My Zsh plugins (kubectl, podman) generate completions into
+        # $ZSH_CACHE_DIR/completions; it must be on fpath before compinit (570).
+        (lib.mkOrder 550 ''
+          ZSH_CACHE_DIR="${config.xdg.cacheHome}/ohmyzsh"
+          mkdir -p "$ZSH_CACHE_DIR/completions"
+          fpath+=("$ZSH_CACHE_DIR/completions")
+        '')
+
         # fzf-tab: after compinit (570), before autosuggestions wraps widgets (700).
         (lib.mkOrder 600 ''
           # Its compiled module only loads into Nix's zsh (the login shell).
