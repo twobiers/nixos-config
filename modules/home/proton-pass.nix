@@ -27,6 +27,14 @@ in
 
     home.sessionVariables = lib.mkIf cfg.sshAgent.enable { SSH_AUTH_SOCK = socket; };
 
+    # Mask GNOME Keyring's SSH agent so it can't claim SSH_AUTH_SOCK
+    # (a unit file pointing at /dev/null is how systemd masks).
+    xdg.configFile = lib.mkIf cfg.sshAgent.enable (
+      lib.genAttrs [ "systemd/user/gcr-ssh-agent.service" "systemd/user/gcr-ssh-agent.socket" ] (_: {
+        source = config.lib.file.mkOutOfStoreSymlink "/dev/null";
+      })
+    );
+
     systemd.user.services.proton-pass-ssh-agent = lib.mkIf cfg.sshAgent.enable {
       Unit = {
         Description = "Proton Pass SSH agent";

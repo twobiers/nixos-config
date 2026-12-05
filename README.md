@@ -38,7 +38,8 @@ and would be overwritten are moved to `*.hm-backup` instead.
 
 Nix is the default; chezmoi only keeps what has not moved yet. Already moved:
 git (+ helper commands), ssh, zsh (+ starship, fzf, zoxide, direnv), kitty,
-micro, zellij, ripgrep, mise (+ global runtimes), pass-cli + SSH agent, devenv, sqlite/testcontainers settings, keyhint config, fonts,
+micro, zellij, ripgrep, mise (+ global runtimes), pass-cli + SSH agent, devenv, GNOME prefs (dconf), PipeWire/WirePlumber
+tweaks, easyeffects, sqlite/testcontainers settings, keyhint config, fonts,
 nano, the CLI tools that used to be chezmoi externals.
 
 To move the next tool:

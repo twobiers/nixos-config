@@ -41,6 +41,10 @@ Restore one by moving it back and removing the module that owns the path.
       (never fired: user units can't hook suspend.target),
       `~/.config/mise/config.toml.pre-hm` (tools now in
       `~/.config/mise/conf.d/50-home-manager.toml`)
+- [ ] desktop step (2026-12-05): `~/.config/pipewire/pipewire.conf.pre-hm`
+      (outdated full copy; replaced by a drop-in),
+      `~/.config/wireplumber/{main,bluetooth}.lua.d.pre-hm` (Lua, ignored by
+      WirePlumber 0.5), `~/.config/systemd/user/easyeffects.service.pre-hm`
 
 ```sh
 rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
@@ -55,7 +59,8 @@ rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
   ~/.config/xdg-terminals.list.pre-hm \
   ~/.local/share/nautilus-python/extensions/open-in-kitty.py.pre-hm \
   ~/.scripts/git-*.pre-hm ~/.config/systemd/user/proton-pass-ssh-agent*.pre-hm \
-  ~/.config/mise/config.toml.pre-hm
+  ~/.config/mise/config.toml.pre-hm ~/.config/pipewire/pipewire.conf.pre-hm \
+  ~/.config/wireplumber/*.lua.d.pre-hm ~/.config/systemd/user/easyeffects.service.pre-hm
 ```
 
 Home Manager itself backs up with the suffix `.hm-backup` (`just switch`);
@@ -119,9 +124,12 @@ say if something still depends on them.
 
 - [ ] `git`, `fzf`, `zoxide`, `jq`, `gh`
 - [ ] `mise` and its apt repo (Nix's mise is in use)
+- [ ] `easyeffects` (the service runs Nix's 8.3.2 now)
+- [ ] `ghostty` (no longer used) and its config `~/.config/ghostty/`
 
 ```sh
-sudo apt-get remove fzf zoxide jq gh mise   # git: only if nothing system-side needs it
+sudo apt-get remove fzf zoxide jq gh mise easyeffects ghostty   # git: only if nothing system-side needs it
+rm -rf ~/.config/ghostty
 sudo rm /etc/apt/sources.list.d/mise.list /etc/apt/keyrings/mise.gpg
 ```
 

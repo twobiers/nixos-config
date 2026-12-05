@@ -11,7 +11,5 @@ podman-compose
 uidmap            # setuid newuidmap/newgidmap
 passt             # rootless networking
 
-# desktop (revisit in the desktop step)
-ghostty
-easyeffects
+# desktop
 python3-nautilus  # Nautilus extensions, e.g. "Open in kitty"
