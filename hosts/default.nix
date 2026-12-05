@@ -19,6 +19,14 @@
     nixos = false;
   };
 
+  tobi-ThinkPad-E15-Gen-3 = {
+    system = "x86_64-linux";
+    user = "tobi";
+    context = "personal";
+    formFactor = "laptop";
+    nixos = false;
+  };
+
   # A throwaway NixOS machine to try things out:
   #   nix run .#nixosConfigurations.sandbox-vm.config.system.build.vm
   # Also serves as the template for your first real NixOS host.
