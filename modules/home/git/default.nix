@@ -179,6 +179,7 @@ in
       ".direnv/"
       ".devenv"
       ".DS_Store"
+      "**/.claude/settings.local.json"
     ];
 
     programs.delta = {
