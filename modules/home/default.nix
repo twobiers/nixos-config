@@ -9,5 +9,7 @@
     ./shell.nix
     ./git.nix
     ./desktop.nix
+    ./fonts.nix
+    ./nano.nix
   ];
 }

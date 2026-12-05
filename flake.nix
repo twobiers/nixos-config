@@ -10,6 +10,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Non-flake sources: pinned in flake.lock, updated with `nix flake update`.
+    nano-syntax-highlighting = {
+      url = "github:galenguyer/nano-syntax-highlighting";
+      flake = false;
+    };
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

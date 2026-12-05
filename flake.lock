@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "nano-syntax-highlighting": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794763263,
+        "narHash": "sha256-y1F/o5YZ1GivHFLcboi5ANq4owtX29uchzcJ1WLf30c=",
+        "owner": "galenguyer",
+        "repo": "nano-syntax-highlighting",
+        "rev": "53dbe706b2d9c9d826c2e4f7c8766a1a3d90a4ec",
+        "type": "github"
+      },
+      "original": {
+        "owner": "galenguyer",
+        "repo": "nano-syntax-highlighting",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796288735,
@@ -56,6 +72,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "nano-syntax-highlighting": "nano-syntax-highlighting",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix"

@@ -24,6 +24,7 @@ in
   config = lib.mkIf cfg.enable {
     home.packages =
       (with pkgs; [
+        age
         bat
         eza
         fd
@@ -31,6 +32,7 @@ in
         gh
         jq
         ripgrep
+        starship # binary only for now; config moves with the shell module
         yq-go
         zoxide
       ])

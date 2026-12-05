@@ -1,11 +1,6 @@
 # Graphical user environment: fonts, terminal, GUI apps. Enabled by the
 # desktop/laptop profiles; headless hosts leave it off.
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 let
   cfg = config.my.desktop;
 in
@@ -13,9 +8,7 @@ in
   options.my.desktop.enable = lib.mkEnableOption "graphical user environment";
 
   config = lib.mkIf cfg.enable {
-    fonts.fontconfig.enable = true;
-
-    home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+    my.fonts.enable = lib.mkDefault true;
 
     programs.ghostty = {
       enable = true;

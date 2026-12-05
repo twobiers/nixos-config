@@ -1,6 +1,8 @@
 # Personal data that applies on every machine, whatever its context.
-{ ... }:
+{ lib, ... }:
 {
+  my.nano.enable = lib.mkDefault true;
+
   my.git = {
     # Author per directory; the snippets themselves are in secrets/common.yaml.
     authorOverrides = {
