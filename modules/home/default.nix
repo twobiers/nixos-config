@@ -13,6 +13,9 @@
     ./dev.nix
     ./micro
     ./zellij.nix
+    ./vscode
+    ./opencode
+    ./agent-skills
     ./fonts.nix
     ./kitty
     ./nano.nix

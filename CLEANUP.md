@@ -45,6 +45,12 @@ Restore one by moving it back and removing the module that owns the path.
       (outdated full copy; replaced by a drop-in),
       `~/.config/wireplumber/{main,bluetooth}.lua.d.pre-hm` (Lua, ignored by
       WirePlumber 0.5), `~/.config/systemd/user/easyeffects.service.pre-hm`
+- [ ] VS Code + opencode step (2026-12-05): `~/.config/vscode-baseline.pre-hm/`,
+      `~/.scripts/vscode-sync.pre-hm`, `~/.scripts/opencode.pre-hm` (old
+      wrapper), `~/.config/opencode/*.pre-hm` (config, agents, plugins),
+      `~/.config/Code/User/settings.json.pre-hm` (before dropping the two
+      broken keys `"typescript."` and `"[javascript][typescript]"`)
+- [ ] agent skills (2026-12-05): `~/.agents/skills.pre-hm/`
 
 ```sh
 rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
@@ -60,8 +66,14 @@ rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
   ~/.local/share/nautilus-python/extensions/open-in-kitty.py.pre-hm \
   ~/.scripts/git-*.pre-hm ~/.config/systemd/user/proton-pass-ssh-agent*.pre-hm \
   ~/.config/mise/config.toml.pre-hm ~/.config/pipewire/pipewire.conf.pre-hm \
-  ~/.config/wireplumber/*.lua.d.pre-hm ~/.config/systemd/user/easyeffects.service.pre-hm
+  ~/.config/wireplumber/*.lua.d.pre-hm ~/.config/systemd/user/easyeffects.service.pre-hm \
+  ~/.config/vscode-baseline.pre-hm ~/.scripts/{vscode-sync,opencode}.pre-hm \
+  ~/.config/opencode/*.pre-hm ~/.config/Code/User/settings.json.pre-hm \
+  ~/.agents/skills.pre-hm
 ```
+
+`vscode-sync` also leaves `settings.json.bak-*` / `keybindings.json.bak-*` in
+`~/.config/Code/User/` whenever a switch changes them; prune now and then.
 
 Home Manager itself backs up with the suffix `.hm-backup` (`just switch`);
 check for those after each migration step:
@@ -90,9 +102,13 @@ check for those after each migration step:
       0.46.0 until nixpkgs catches up)
 - [ ] `~/.local/bin/pass-cli`: Proton's installer copy (2.1.2); Nix provides
       2.7.1 and the SSH agent runs from it.
+- [ ] `~/.opencode/`: opencode's self-installer (2.0.22, plus its own
+      `opencode.json` that opencode still reads as a second config source).
+      Nix provides 2.4.1. Check `opencode debug config` lists only
+      `~/.config/opencode` afterwards.
 
 ```sh
-rm -rf ~/.local/kitty.app ~/.local/bin/zellij.pre-hm ~/.local/bin/pass-cli
+rm -rf ~/.local/kitty.app ~/.local/bin/zellij.pre-hm ~/.local/bin/pass-cli ~/.opencode
 ```
 
 ## Superseded binaries (need sudo)
@@ -112,8 +128,8 @@ repo's devShell has its own.)
 ## Not managed yet
 
 - [ ] `~/.scripts/`: still on PATH. Holds scripts chezmoi never managed
-      (`auth-ihbr-cluster{,.ps1}`, `git-editor`, `opencode`, `prox/`,
-      `start-sway.sh`) plus `sync-spotify.sh` and `vscode-sync` (chezmoi).
+      (`auth-ihbr-cluster{,.ps1}`, `git-editor`, `prox/`, `start-sway.sh`)
+      plus `sync-spotify.sh` (chezmoi).
       Sort out: keep, move into modules, or delete.
 - [ ] `~/.local/bin/keyhint`: not in nixpkgs; package it in `pkgs/` or keep.
 
