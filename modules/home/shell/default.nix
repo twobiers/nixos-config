@@ -15,15 +15,6 @@ let
     ${pkgs.coreutils}/bin/dircolors -b ${inputs.ls-colors}/LS_COLORS > $out
   '';
 
-  # fzf-tab without its compiled module: the module is built against Nix's zsh
-  # and fails to load into a distro zsh (glibc mismatch). The plugin falls
-  # back to a pure-zsh implementation.
-  fzfTab = pkgs.runCommand "fzf-tab-portable" { } ''
-    cp -r ${pkgs.zsh-fzf-tab}/share/fzf-tab $out
-    chmod -R u+w $out
-    rm -rf $out/modules
-  '';
-
   batPreview = "bat --style=numbers --color=always --line-range :500 {}";
 in
 {
@@ -110,7 +101,8 @@ in
       initContent = lib.mkMerge [
         # fzf-tab: after compinit (570), before autosuggestions wraps widgets (700).
         (lib.mkOrder 600 ''
-          source ${fzfTab}/fzf-tab.plugin.zsh
+          # Its compiled module only loads into Nix's zsh (the login shell).
+          source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
           zstyle ':fzf-tab:*' fzf-pad 6
         '')
 

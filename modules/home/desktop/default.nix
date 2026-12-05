@@ -19,8 +19,5 @@ in
     my.desktop.gnome.enable = lib.mkDefault true;
     my.desktop.audio.enable = lib.mkDefault true;
     my.vscode.enable = lib.mkDefault true;
-
-    # Shortcut cheat sheets for keyhint (binary installed outside Nix for now).
-    xdg.configFile."keyhint/spotify.toml".source = ./keyhint-spotify.toml;
   };
 }
