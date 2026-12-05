@@ -4,7 +4,7 @@ default:
 
 # Apply this machine's config (NixOS or Home Manager, detected automatically)
 switch:
-    if [ -e /etc/NIXOS ]; then nh os switch .; else nh home switch . -- -b hm-backup; fi
+    if [ -e /etc/NIXOS ]; then nh os switch .; else nh home switch . -b hm-backup; fi
 
 # Show what would change without applying
 diff:
