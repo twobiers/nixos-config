@@ -7,7 +7,12 @@ keybindings.json: local bindings are kept and the baseline's are appended
 after them; later entries win in VS Code, so the baseline still takes
 precedence where both bind the same key.
 
-Usage: vscode-sync BASELINE_DIR TARGET_DIR [--dry-run]
+Removal: the last applied baseline is kept in STATE_DIR. A setting or
+keybinding that was in it but is no longer in the baseline is removed from
+the live file, unless it was changed locally since (then it is yours).
+The first run has no previous baseline and removes nothing.
+
+Usage: vscode-sync BASELINE_DIR TARGET_DIR STATE_DIR [--dry-run]
 """
 
 import json
@@ -61,6 +66,30 @@ def load_jsonc(path: Path, empty):
     return json.loads(text) if text else empty
 
 
+def prune_settings(prev, base, local):
+    # Drop keys the previous baseline set and the current one no longer has,
+    # as long as the live value is still the previous baseline's.
+    if not (isinstance(prev, dict) and isinstance(local, dict)):
+        return local
+    out = dict(local)
+    for k, v in prev.items():
+        if k not in out:
+            continue
+        if not isinstance(base, dict) or k not in base:
+            if out[k] == v:
+                del out[k]
+        elif isinstance(v, dict) and isinstance(base[k], dict):
+            out[k] = prune_settings(v, base[k], out[k])
+            if out[k] == {} and base[k] == {}:
+                del out[k]
+    return out
+
+
+def prune_keybindings(prev: list, base: list, local: list) -> list:
+    dropped = [b for b in prev if b not in base]
+    return [b for b in local if b not in dropped]
+
+
 def merge_settings(base, local):
     if isinstance(base, dict) and isinstance(local, dict):
         out = dict(local)
@@ -74,12 +103,15 @@ def merge_keybindings(base: list, local: list) -> list:
     return [b for b in local if b not in base] + base
 
 
-def sync(name: str, merge, empty, baseline: Path, target: Path, dry: bool) -> None:
+def sync(name: str, prune, merge, empty, baseline: Path, target: Path, state: Path, dry: bool) -> None:
     live = target / name
-    merged = merge(load_jsonc(baseline / name, empty), load_jsonc(live, empty))
+    base = load_jsonc(baseline / name, empty)
+    prev = load_jsonc(state / name, empty)
+    merged = merge(base, prune(prev, base, load_jsonc(live, empty)))
     new = json.dumps(merged, indent=4, ensure_ascii=False) + "\n"
     if live.exists() and live.read_text() == new:
         print(f"vscode-sync: {name} up to date")
+        save_state(state / name, base, dry)
         return
     if dry:
         print(f"vscode-sync: {name} would be updated")
@@ -89,16 +121,24 @@ def sync(name: str, merge, empty, baseline: Path, target: Path, dry: bool) -> No
     live.parent.mkdir(parents=True, exist_ok=True)
     live.write_text(new)
     print(f"vscode-sync: {name} updated (previous version backed up)")
+    save_state(state / name, base, dry)
+
+
+def save_state(path: Path, base, dry: bool) -> None:
+    if dry:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(base, indent=4, ensure_ascii=False) + "\n")
 
 
 def main() -> None:
     args = [a for a in sys.argv[1:] if a != "--dry-run"]
-    if len(args) != 2:
+    if len(args) != 3:
         sys.exit(__doc__)
-    baseline, target = map(Path, args)
+    baseline, target, state = map(Path, args)
     dry = "--dry-run" in sys.argv
-    sync("settings.json", merge_settings, {}, baseline, target, dry)
-    sync("keybindings.json", merge_keybindings, [], baseline, target, dry)
+    sync("settings.json", prune_settings, merge_settings, {}, baseline, target, state, dry)
+    sync("keybindings.json", prune_keybindings, merge_keybindings, [], baseline, target, state, dry)
 
 
 if __name__ == "__main__":
