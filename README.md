@@ -37,8 +37,8 @@ and would be overwritten are moved to `*.hm-backup` instead.
 ## Migrating off chezmoi gradually
 
 Nix is the default; chezmoi only keeps what has not moved yet. Already moved:
-git, zsh (+ starship, fzf, zoxide, direnv), fonts, nano, the CLI tools that
-used to be chezmoi externals.
+git, ssh, zsh (+ starship, fzf, zoxide, direnv), kitty, fonts, nano, the CLI
+tools that used to be chezmoi externals.
 
 To move the next tool:
 

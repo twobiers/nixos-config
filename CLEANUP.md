@@ -24,13 +24,19 @@ Restore one by moving it back and removing the module that owns the path.
 - [ ] `~/.local/share/applications/kitty.desktop.pre-hm`,
       `~/.local/share/applications/kitty-open.desktop.pre-hm`: kitty installer's
       launchers (now from `~/.nix-profile/share/applications`)
+- [ ] `~/.ssh/config.pre-hm`, `~/.ssh/config.private.pre-hm`: ssh (2026-12-05;
+      host list now in `secrets/personal.yaml`)
+- [ ] `~/.ssh/askpass.pre-hm`, `~/.ssh/askpass.allow.pre-hm`: ssh (work-only
+      now, in `secrets/work.yaml`; unused on personal machines)
 
 ```sh
 rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
   ~/.ssh/allowed_signers.pre-hm ~/.nanorc.pre-hm ~/.zshrc.pre-hm \
   ~/.zshenv.pre-hm ~/.zprofile.pre-hm ~/.fzf.zsh.pre-hm \
   ~/.config/starship.toml.pre-hm ~/.config/zsh.pre-hm \
-  ~/.config/kitty.pre-hm ~/.local/share/applications/kitty*.desktop.pre-hm
+  ~/.config/kitty.pre-hm ~/.local/share/applications/kitty*.desktop.pre-hm \
+  ~/.ssh/config.pre-hm ~/.ssh/config.private.pre-hm ~/.ssh/askpass.pre-hm \
+  ~/.ssh/askpass.allow.pre-hm
 ```
 
 Home Manager itself backs up with the suffix `.hm-backup` (`just switch`);

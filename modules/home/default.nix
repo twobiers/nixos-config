@@ -8,6 +8,7 @@
     ./secrets.nix
     ./shell
     ./git.nix
+    ./ssh.nix
     ./desktop.nix
     ./fonts.nix
     ./kitty
