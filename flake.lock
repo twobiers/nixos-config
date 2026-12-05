@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "ls-colors": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1749219789,
+        "narHash": "sha256-MMzNknuELhpSkvcPgCL2Pp5A6DZrLajkz8qLphSNbjY=",
+        "owner": "trapd00r",
+        "repo": "LS_COLORS",
+        "rev": "810ce8cac886ac50e75d84fb438b549a1f9478ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "trapd00r",
+        "repo": "LS_COLORS",
+        "type": "github"
+      }
+    },
     "nano-syntax-highlighting": {
       "flake": false,
       "locked": {
@@ -72,6 +88,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "ls-colors": "ls-colors",
         "nano-syntax-highlighting": "nano-syntax-highlighting",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",

@@ -9,7 +9,7 @@
   targets.genericLinux.enable = true;
 
   my = {
-    shell.enable = false;
+    shell.enable = true;
     git.enable = true;
     desktop.enable = false;
   };

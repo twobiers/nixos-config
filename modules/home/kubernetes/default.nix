@@ -1,0 +1,61 @@
+# kubectl + kubie, a curated set of kubectl aliases, and the kubie/kf helpers
+# in kubernetes.zsh.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.my.kubernetes;
+in
+{
+  options.my.kubernetes.enable = lib.mkEnableOption "Kubernetes CLI tooling";
+
+  config = lib.mkIf cfg.enable {
+    home.packages = with pkgs; [
+      kubectl
+      kubie
+    ];
+
+    # Names follow ahmetb/kubectl-aliases: k + verb (g/d/rm/...) + resource
+    # (po/dep/sts/svc/ing/cm/sec/no/ns) + flags (oyaml/owide/w).
+    programs.zsh.shellAliases = {
+      k = "kubectl";
+      ksys = "kubectl --namespace=kube-system";
+
+      ka = "kubectl apply --recursive -f";
+      kex = "kubectl exec -i -t";
+      klo = "kubectl logs -f";
+      kpf = "kubectl port-forward";
+
+      kg = "kubectl get";
+      kd = "kubectl describe";
+      krm = "kubectl delete";
+
+      kgpo = "kubectl get pods";
+      kgpoowide = "kubectl get pods -o wide";
+      kgpow = "kubectl get pods --watch";
+      kgdep = "kubectl get deployment";
+      kgsts = "kubectl get statefulset";
+      kgsvc = "kubectl get service";
+      kging = "kubectl get ingress";
+      kgcm = "kubectl get configmap";
+      kgsec = "kubectl get secret";
+      kgno = "kubectl get nodes";
+      kgns = "kubectl get namespaces";
+      kgoyaml = "kubectl get -o=yaml";
+
+      kdpo = "kubectl describe pods";
+      kddep = "kubectl describe deployment";
+
+      kns = "kubie ns";
+      kubens = "kubie ns";
+      kubectx = "kubie ctx";
+    };
+
+    programs.zsh.initContent = ''
+      source ${./kubernetes.zsh}
+    '';
+  };
+}

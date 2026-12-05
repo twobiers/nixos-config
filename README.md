@@ -34,22 +34,18 @@ just switch            # = nh home switch . -- -b hm-backup
 `nh` picks `homeConfigurations."$USER@$(hostname)"`. Files that already exist
 and would be overwritten are moved to `*.hm-backup` instead.
 
-Make sure your shell puts `~/.nix-profile/bin` on PATH and sources
-`~/.nix-profile/etc/profile.d/hm-session-vars.sh`. While chezmoi owns your
-zshrc, this has to happen there.
-
 ## Migrating off chezmoi gradually
 
-Programs that write dotfiles are off by default (`my.shell`, `my.git`,
-`my.desktop`). For each tool:
+Nix is the default; chezmoi only keeps what has not moved yet. Already moved:
+git, zsh (+ starship, fzf, zoxide, direnv), fonts, nano, the CLI tools that
+used to be chezmoi externals.
 
-1. Stop chezmoi managing it: `chezmoi forget ~/.gitconfig`, or add it to `.chezmoiignore`
-2. Enable it in `hosts/tobi-ubuntu/home.nix` (e.g. `my.git.enable = true;`)
-3. `just switch`
-4. Once every host uses it, move the enable into a profile
+To move the next tool:
 
-Installing packages (`modules/home/packages.nix`, `my.packages.extra`) writes no
-dotfiles, so it works alongside chezmoi from the start.
+1. Write or enable the module here, then `just switch` (existing files are
+   kept as `*.hm-backup`)
+2. Delete it from the chezmoi repo (`git rm` in `chezmoi cd`), and check
+   `.chezmoiremove.tmpl` / `.chezmoiignore` for entries that point at it
 
 GUI apps from nixpkgs on Ubuntu need the host's GPU drivers. See
 `targets.genericLinux.gpu` in the Home Manager manual before enabling

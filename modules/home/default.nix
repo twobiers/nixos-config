@@ -6,10 +6,11 @@
     ./core.nix
     ./packages.nix
     ./secrets.nix
-    ./shell.nix
+    ./shell
     ./git.nix
     ./desktop.nix
     ./fonts.nix
     ./nano.nix
+    ./kubernetes
   ];
 }

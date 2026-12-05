@@ -1,0 +1,205 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+continuation_prompt = "▶▶"
+format = "$shell$all"
+
+[aws]
+format = '\[[$symbol($profile)(\($region\))(\[$duration\])]($style)\]'
+symbol = "  "
+disabled = true
+
+[azure]
+format = '\[[$symbol($subscription)]($style)\]'
+
+[cmake]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[cmd_duration]
+format = '\[[⏱ $duration]($style)\]'
+
+[cobol]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[conda]
+format = '\[[$symbol$environment]($style)\]'
+disabled = true
+
+[crystal]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[dart]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[deno]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[directory]
+read_only = " "
+
+[docker_context]
+format = '\[[$symbol$context]($style)\]'
+symbol = " "
+
+[dotnet]
+format = '\[[$symbol($version)(🎯 $tfm)]($style)\]'
+
+[elixir]
+format = '\[[$symbol($version \(OTP $otp_version\))]($style)\]'
+disabled = true
+
+[elm]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[erlang]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[gcloud]
+format = '\[[$symbol$account(@$domain)(\($region\))]($style)\]'
+disabled = true
+
+[git_branch]
+format = '\[[$symbol$branch]($style)\]'
+symbol = " "
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style))'
+ahead = "⇡${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+behind = "⇣${count}"
+
+[golang]
+format = '\[[$symbol($version)]($style)\]'
+symbol = " "
+
+[helm]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[hg_branch]
+format = '\[[$symbol$branch]($style)\]'
+disabled = true
+
+[java]
+format = '\[[$symbol($version)]($style)\]'
+symbol = " "
+style = "red"
+
+[julia]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[kotlin]
+format = '\[[$symbol($version)]($style)\]'
+style = "bold 202"
+
+[kubernetes]
+disabled = false
+format = '\[[$symbol$context( \($namespace\))]($style)\]'
+symbol = "󱃾"
+
+[lua]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[memory_usage]
+format = '\[$symbol[$ram( | $swap)]($style)\]'
+
+[nim]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[nix_shell]
+format = '\[[$symbol$state( \($name\))]($style)\]'
+symbol = " "
+disabled = true
+
+[nodejs]
+format = '\[[$symbol($version)]($style)\]'
+
+[ocaml]
+format = '\[[$symbol($version)(\($switch_indicator$switch_name\))]($style)\]'
+disabled = true
+
+[openstack]
+format = '\[[$symbol$cloud(\($project\))]($style)\]'
+disabled = true
+
+[package]
+format = '\[[$symbol$version]($style)\]'
+
+[perl]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[php]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[pulumi]
+format = '\[[$symbol$stack]($style)\]'
+disabled = true
+
+[purescript]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[python]
+format = '\[[${symbol}${pyenv_prefix}(${version})(\($virtualenv\))]($style)\]'
+
+[red]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[ruby]
+format = '\[[$symbol($version)]($style)\]'
+
+[rust]
+format = '\[[$symbol($version)]($style)\]'
+
+[scala]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[sudo]
+format = '\[[as $symbol]\]'
+
+[shell]
+disabled = false
+format = '\[[$indicator]($style)\]'
+
+[status]
+disabled = false
+format = '\[[$symbol$status]($style)\]'
+
+[swift]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[terraform]
+format = '\[[$symbol$workspace]($style)\]'
+disabled = true
+
+[time]
+format = '\[[$time]($style)\]'
+disabled = false
+
+[username]
+format = '\[[$user]($style)\]'
+disabled = true
+
+[vagrant]
+format = '\[[$symbol($version)]($style)\]'
+
+[vlang]
+format = '\[[$symbol($version)]($style)\]'
+disabled = true
+
+[zig]
+format = '\[[$symbol($version)]($style)\]'
