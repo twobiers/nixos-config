@@ -10,7 +10,7 @@
 
   my = {
     shell.enable = false;
-    git.enable = false;
+    git.enable = true;
     desktop.enable = false;
   };
 

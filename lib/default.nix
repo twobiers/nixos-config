@@ -11,11 +11,12 @@ let
       config.allowUnfree = true;
     };
 
-  # Every host gets its context profile (personal/work) and form-factor
-  # profile (desktop/laptop/headless), plus any extraProfiles it lists.
+  # Every host gets the common profile, its context profile (personal/work)
+  # and form-factor profile (desktop/laptop/headless), plus any extraProfiles.
   profilesOf =
     host:
     [
+      "common"
       host.context
       host.formFactor
     ]

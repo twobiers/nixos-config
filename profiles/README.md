@@ -1,7 +1,9 @@
 # Profiles
 
 A profile is a bundle of settings for one aspect of a machine. Each host in
-`hosts/default.nix` gets two automatically:
+`hosts/default.nix` gets these automatically:
+
+- `common`: personal data that applies on every machine
 
 - context: `personal` or `work` (identity, accounts, secrets, work/private tools)
 - form factor: `desktop`, `laptop` or `headless` (GUI, power, hardware)

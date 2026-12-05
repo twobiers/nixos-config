@@ -7,6 +7,9 @@ keys:
   # - &host_sandbox-vm age1...
 
 creation_rules:
+  - path_regex: secrets/common\.yaml$
+    key_groups:
+      - age: [*user_tobi]
   - path_regex: secrets/personal\.yaml$
     key_groups:
       - age: [*user_tobi]
