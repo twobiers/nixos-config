@@ -1,7 +1,11 @@
-{ lib, ... }:
+{ host, lib, ... }:
 {
-  # SSH keys (and git signing) come from Proton Pass's agent.
-  home.sessionVariables.SSH_AUTH_SOCK = "$HOME/.ssh/proton-pass-agent.sock";
+  # SSH keys (and git signing) come from Proton Pass's agent; headless
+  # machines get the CLI only.
+  my.protonPass = {
+    enable = lib.mkDefault true;
+    sshAgent.enable = lib.mkDefault (host.formFactor != "headless");
+  };
 
   my.git = {
     name = lib.mkDefault "twobiers";

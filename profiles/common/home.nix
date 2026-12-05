@@ -6,6 +6,7 @@
   my.micro.enable = lib.mkDefault true;
   my.zellij.enable = lib.mkDefault true;
   my.dev.enable = lib.mkDefault true;
+  my.mise.enable = lib.mkDefault true;
 
   my.git = {
     # Author per directory; the snippets themselves are in secrets/common.yaml.

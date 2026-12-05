@@ -40,6 +40,7 @@ in
       (with pkgs; [
         age
         bat
+        devenv
         eza
         fd
         fzf

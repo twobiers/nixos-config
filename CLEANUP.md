@@ -35,6 +35,12 @@ Restore one by moving it back and removing the module that owns the path.
       `~/.config/xdg-terminals.list.pre-hm`,
       `~/.local/share/nautilus-python/extensions/open-in-kitty.py.pre-hm`,
       `~/.scripts/git-{aliases,fzf-branch,fzf-checkout}.pre-hm`
+- [ ] packages step (2026-12-05):
+      `~/.config/systemd/user/proton-pass-ssh-agent.service.pre-hm`,
+      `~/.config/systemd/user/proton-pass-ssh-agent-resume.service.pre-hm`
+      (never fired: user units can't hook suspend.target),
+      `~/.config/mise/config.toml.pre-hm` (tools now in
+      `~/.config/mise/conf.d/50-home-manager.toml`)
 
 ```sh
 rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
@@ -48,7 +54,8 @@ rm -rf ~/.gitconfig.pre-hm ~/.gitignore.pre-hm ~/.config/git/*.pre-hm \
   ~/.config/zellij/config.kdl.pre-hm ~/.config/keyhint/spotify.toml.pre-hm \
   ~/.config/xdg-terminals.list.pre-hm \
   ~/.local/share/nautilus-python/extensions/open-in-kitty.py.pre-hm \
-  ~/.scripts/git-*.pre-hm
+  ~/.scripts/git-*.pre-hm ~/.config/systemd/user/proton-pass-ssh-agent*.pre-hm \
+  ~/.config/mise/config.toml.pre-hm
 ```
 
 Home Manager itself backs up with the suffix `.hm-backup` (`just switch`);
@@ -57,6 +64,9 @@ check for those after each migration step:
 
 ## Old data
 
+- [ ] `~/.local/state/machine-setup/`: state of chezmoi's old apt reconciler.
+- [ ] Old mise runtime versions (several go/node/python/uv installs):
+      `mise prune` removes everything no longer referenced.
 - [ ] `~/.zsh_history`: pre-migration history. Everything is in
       `~/.local/state/zsh/history`; terminals still running the old config
       may append here until restarted.
@@ -73,9 +83,11 @@ check for those after each migration step:
 
 - [ ] `~/.local/bin/zellij.pre-hm`: manually installed zellij 0.46.1 (Nix has
       0.46.0 until nixpkgs catches up)
+- [ ] `~/.local/bin/pass-cli`: Proton's installer copy (2.1.2); Nix provides
+      2.7.1 and the SSH agent runs from it.
 
 ```sh
-rm -rf ~/.local/kitty.app ~/.local/bin/zellij.pre-hm
+rm -rf ~/.local/kitty.app ~/.local/bin/zellij.pre-hm ~/.local/bin/pass-cli
 ```
 
 ## Superseded binaries (need sudo)
@@ -84,11 +96,13 @@ These come before `~/.nix-profile/bin` in PATH on some shells and shadow the
 Nix versions.
 
 - [ ] `/usr/local/bin/yq` (Nix: `yq-go`)
-- [ ] `/usr/local/bin/sops` (add `sops` to packages first)
 
 ```sh
-sudo rm /usr/local/bin/yq /usr/local/bin/sops
+sudo rm /usr/local/bin/yq
 ```
+
+(`/usr/local/bin/sops` stays: kept as a hand-installed tool by choice; the
+repo's devShell has its own.)
 
 ## Not managed yet
 
@@ -100,10 +114,16 @@ sudo rm /usr/local/bin/yq /usr/local/bin/sops
 
 ## Packages installed twice (apt + Nix)
 
-Remove from apt once nothing depends on the apt version; also drop them from
-chezmoi's `.chezmoidata/packages.yaml`.
+No longer in any package list; the Nix versions are first in PATH. apt will
+say if something still depends on them.
 
-- [ ] `git`, `fzf`, `zoxide`, `jq`, `gh` (Nix versions are in use)
+- [ ] `git`, `fzf`, `zoxide`, `jq`, `gh`
+- [ ] `mise` and its apt repo (Nix's mise is in use)
+
+```sh
+sudo apt-get remove fzf zoxide jq gh mise   # git: only if nothing system-side needs it
+sudo rm /etc/apt/sources.list.d/mise.list /etc/apt/keyrings/mise.gpg
+```
 
 ## Optional
 

@@ -17,5 +17,7 @@
     ./kitty
     ./nano.nix
     ./kubernetes
+    ./mise.nix
+    ./proton-pass.nix
   ];
 }

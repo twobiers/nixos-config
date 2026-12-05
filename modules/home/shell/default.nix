@@ -132,8 +132,7 @@ in
           # Inside VS Code's terminal, open files in the running window.
           [[ $TERM_PROGRAM == vscode ]] && (( $+commands[code] )) && export EDITOR="code --wait"
 
-          # Tools still installed outside Nix; hooked in only if present.
-          (( $+commands[mise] )) && eval "$(mise activate zsh)"
+          # Hooks for tools that may not be installed on every host.
           (( $+commands[devenv] )) && eval "$(devenv hook zsh)"
           (( $+commands[pass-cli] )) && source <(pass-cli completions zsh)
           (( $+commands[chezmoi] )) && source <(chezmoi completion zsh)

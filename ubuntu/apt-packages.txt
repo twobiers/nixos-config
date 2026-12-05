@@ -1,0 +1,17 @@
+# System-level packages for Ubuntu hosts that Home Manager can't provide
+# (login shell, setuid helpers, system services, plugins of apt-installed apps).
+# Install missing ones with `just apt`. On NixOS these become NixOS options.
+
+zsh               # login shell (chsh needs it in /etc/shells)
+
+# rootless containers
+podman
+podman-docker
+podman-compose
+uidmap            # setuid newuidmap/newgidmap
+passt             # rootless networking
+
+# desktop (revisit in the desktop step)
+ghostty
+easyeffects
+python3-nautilus  # Nautilus extensions, e.g. "Open in kitty"
