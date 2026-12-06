@@ -69,9 +69,11 @@ in
         # thing DMS doesn't take from the locale (its fallback is "ddd d").
         clockDateFormat = "yyyy-MM-dd";
         lockDateFormat = "yyyy-MM-dd";
-        # -1 = from the locale (LC_TIME=de_DE: Monday). The 12/24 h clock
-        # ("auto") and units follow the locale already.
-        firstDayOfWeek = -1;
+        # 24 h clock and weeks starting on Monday, set here rather than taken
+        # from the locale: only NixOS hosts have LC_TIME=de_DE, Ubuntu runs
+        # plain en_US. 1 = Monday (0 = Sunday, -1 = from the locale).
+        clockFormat = "24h";
+        firstDayOfWeek = 1;
         # Weather for where the machine is (GeoClue, else by IP).
         useAutoLocation = true;
         # The color theme (currentThemeName) is set per context in
