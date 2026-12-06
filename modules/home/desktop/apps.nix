@@ -16,7 +16,7 @@ in
     # Settings stay editable in vicinae; declare overrides in `settings` if needed.
     programs.vicinae = {
       enable = true;
-      package = pkgs.unstable.vicinae;
+      package = pkgs.vicinae; # upstream flake, see overlays/default.nix
       mutableSettings = true;
       systemd.enable = true;
       systemd.autoStart = true;

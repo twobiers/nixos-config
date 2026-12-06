@@ -9,6 +9,7 @@
   my = {
     shell.enable = true;
     git.enable = true;
+    desktop.gnome.dockMonitor = "DP-2";
   };
 
   home.stateVersion = "26.11"; # Set once at install time; do not bump.

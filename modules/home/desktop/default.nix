@@ -10,6 +10,8 @@ in
     ./gnome.nix
     ./apps.nix
     ./audio
+    ./autostart.nix
+    ./brave.nix
   ];
 
   options.my.desktop.enable = lib.mkEnableOption "graphical user environment";

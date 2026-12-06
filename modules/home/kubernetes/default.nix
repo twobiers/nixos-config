@@ -16,6 +16,21 @@ in
     home.packages = with pkgs; [
       kubectl
       kubie
+
+      argocd
+      k9s
+      kind
+      krew
+      krr
+      kube-capacity
+      kubectl-neat
+      kubectl-tree
+      kubectl-view-secret
+      kubefwd
+      kubelogin-oidc
+      kubernetes-helm
+      minikube
+      stern
     ];
 
     # Names follow ahmetb/kubectl-aliases: k + verb (g/d/rm/...) + resource

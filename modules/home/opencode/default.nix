@@ -9,10 +9,41 @@
   ...
 }:
 {
-  options.my.opencode.enable = lib.mkEnableOption "opencode with its configuration";
+  options.my.opencode = {
+    enable = lib.mkEnableOption "opencode with its configuration";
+    memoryMax = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "16G";
+      description = ''
+        Memory limit for opencode (systemd MemoryMax, no swap), so a runaway
+        session can't take the machine down. null: no limit.
+      '';
+    };
+  };
 
   config = lib.mkIf config.my.opencode.enable {
-    home.packages = [ pkgs.unstable.opencode ];
+    home.packages = [
+      (
+        if config.my.opencode.memoryMax == null then
+          pkgs.unstable.opencode
+        else
+          # Each run in its own systemd user scope. Inside sandboxes (bwrap
+          # etc.) there is no user manager, so it runs without the limit.
+          pkgs.writeShellScriptBin "opencode" ''
+            # "degraded" (some user unit failed) still has a working manager.
+            case "$(${pkgs.systemd}/bin/systemctl --user is-system-running 2>/dev/null)" in
+              running | degraded)
+                exec ${pkgs.systemd}/bin/systemd-run --user --scope --quiet \
+                  -p MemoryMax=${config.my.opencode.memoryMax} -p MemorySwapMax=0 \
+                  --unit "opencode-$(date +%s%N)" \
+                  ${lib.getExe pkgs.unstable.opencode} "$@"
+                ;;
+            esac
+            exec ${lib.getExe pkgs.unstable.opencode} "$@"
+          ''
+      )
+    ];
 
     sops.secrets = lib.genAttrs [ "opencode/pia-url" "opencode/bifrost-url" ] (_: {
       sopsFile = ../../../secrets/common.yaml;

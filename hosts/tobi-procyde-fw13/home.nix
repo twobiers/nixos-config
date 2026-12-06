@@ -1,9 +1,39 @@
 # Work laptop, Home Manager as a NixOS module.
-{ ... }:
+{ pkgs, ... }:
 {
   my = {
     shell.enable = true;
     git.enable = true;
+
+    opencode.memoryMax = "16G";
+
+    packages.extra = with pkgs; [
+      element-desktop
+      libreoffice
+      signal-desktop
+      spotify
+      xournalpp
+    ];
+
+    desktop.autostart = {
+      firefox = "firefox";
+      spotify = "spotify";
+    };
+
+    desktop.gnome = {
+      favoriteApps = [
+        "firefox.desktop"
+        "org.gnome.Nautilus.desktop"
+        "kitty.desktop"
+        "spotify.desktop"
+        "1password.desktop"
+        "code.desktop"
+        "element-desktop.desktop"
+        "workadventure.desktop"
+      ];
+      # Hides unused outputs/inputs from GNOME's quick settings.
+      extraExtensions = [ pkgs.gnomeExtensions.quick-settings-audio-devices-hider ];
+    };
 
     desktop.audio = {
       devices = {

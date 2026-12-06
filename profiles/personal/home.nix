@@ -7,6 +7,9 @@
     sshAgent.enable = lib.mkDefault (host.formFactor != "headless");
   };
 
+  # Only takes effect where Brave is enabled.
+  my.desktop.brave.extensions = [ "ghmbeldphafepmbegfdlkpapadhbakde" ]; # Proton Pass
+
   my.git = {
     name = lib.mkDefault "twobiers";
     email = lib.mkDefault "22715034+twobiers@users.noreply.github.com";

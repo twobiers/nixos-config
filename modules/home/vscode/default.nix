@@ -60,7 +60,9 @@ let
 
     # What the last run managed: dropped from the list since then => uninstall.
     state=${lib.escapeShellArg stateFile}
-    wanted=$(printf '%s\n' ${lib.escapeShellArgs cfg.extensions} | tr '[:upper:]' '[:lower:]' | sort -u)
+    wanted=$(printf '%s\n' ${
+      lib.escapeShellArgs (cfg.extensions ++ cfg.extraExtensions)
+    } | tr '[:upper:]' '[:lower:]' | sort -u)
     previous=$([ -f "$state" ] && sort -u "$state")
     installed=$("$code" --list-extensions | tr '[:upper:]' '[:lower:]' | sort -u)
 
@@ -110,7 +112,7 @@ in
 
     extensions = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      description = "Marketplace IDs (publisher.name) to install. Hosts can append more.";
+      description = "Marketplace IDs (publisher.name) to install. Setting this replaces the list; use extraExtensions to add to it.";
       default = [
         # General
         "usernamehw.errorlens"
@@ -146,6 +148,12 @@ in
         # just
         "nefrob.vscode-just-syntax"
       ];
+    };
+
+    extraExtensions = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "More marketplace IDs, added to `extensions` (for profiles and hosts).";
     };
   };
 

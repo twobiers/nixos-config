@@ -13,53 +13,60 @@ in
 {
   options.my.desktop.enable = lib.mkEnableOption "graphical system";
 
-  config = lib.mkIf cfg.enable {
-    services = {
-      displayManager.gdm.enable = true;
-      desktopManager.gnome.enable = true;
+  config = lib.mkMerge [
+    { programs.vicinae.input-server.enable = lib.mkDefault cfg.enable; }
+    (lib.mkIf cfg.enable {
+      services = {
+        displayManager.gdm.enable = true;
+        desktopManager.gnome.enable = true;
 
-      # Trim GNOME: no games, no software center, no online accounts.
-      gnome = {
-        games.enable = false;
-        gnome-software.enable = false;
-        gnome-online-accounts.enable = lib.mkForce false;
+        # Trim GNOME: no games, no software center, no online accounts.
+        gnome = {
+          games.enable = false;
+          gnome-software.enable = false;
+          gnome-online-accounts.enable = lib.mkForce false;
+        };
+
+        pulseaudio.enable = false;
+        pipewire = {
+          enable = true;
+          alsa.enable = true;
+          alsa.support32Bit = true;
+          pulse.enable = true;
+        };
+
+        printing.enable = true;
       };
+      security.rtkit.enable = true;
 
-      pulseaudio.enable = false;
-      pipewire = {
+      environment.gnome.excludePackages = with pkgs; [
+        decibels
+        epiphany
+        gnome-maps
+        gnome-music
+        gnome-tour
+        gnome-weather
+        showtime
+        simple-scan
+        yelp
+      ];
+
+      hardware.graphics = {
         enable = true;
-        alsa.enable = true;
-        alsa.support32Bit = true;
-        pulse.enable = true;
+        enable32Bit = true;
       };
 
-      printing.enable = true;
-    };
-    security.rtkit.enable = true;
+      xdg.portal.enable = true;
+      # Export $XDG_CACHE_HOME etc. explicitly: some apps only follow the XDG
+      # base dir spec when the variables are actually set.
+      xdg.directories.enable = true;
 
-    environment.gnome.excludePackages = with pkgs; [
-      decibels
-      epiphany
-      gnome-maps
-      gnome-music
-      gnome-tour
-      gnome-weather
-      showtime
-      simple-scan
-      yelp
-    ];
+      # Native Wayland for Electron/Chromium apps.
+      environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
-    hardware.graphics = {
-      enable = true;
-      enable32Bit = true;
-    };
-
-    xdg.portal.enable = true;
-    # Export $XDG_CACHE_HOME etc. explicitly: some apps only follow the XDG
-    # base dir spec when the variables are actually set.
-    xdg.directories.enable = true;
-
-    # Native Wayland for Electron/Chromium apps.
-    environment.sessionVariables.NIXOS_OZONE_WL = "1";
-  };
+      # vicinae itself is a user app (modules/home/desktop/apps.nix); this is its
+      # input server for pasting, which needs a capability only root can grant.
+      programs.vicinae.input-server.package = pkgs.vicinae;
+    })
+  ];
 }

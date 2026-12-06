@@ -16,6 +16,35 @@
 
   my.kubernetes.enable = lib.mkDefault true;
 
+  my.desktop = {
+    brave = {
+      enable = lib.mkDefault true;
+      extensions = [ "aeblfdkhhhdcdjpifhhbdiojplfjncoa" ]; # 1Password
+    };
+    autostart._1password = "1password --silent";
+  };
+
+  my.vscode.extraExtensions = [
+    "editorconfig.editorconfig"
+    "esbenp.prettier-vscode"
+    "github.github-vscode-theme"
+    "github.vscode-github-actions"
+    "hashicorp.hcl"
+    "mikestead.dotenv"
+    "ms-python.vscode-pylance"
+    "tim-koehler.helm-intellisense"
+    "vue.volar"
+  ];
+
+  my.packages.extra = with pkgs; [
+    chezmoi # until the work machine's dotfiles have moved here
+    difftastic
+    glab
+    mcp-nixos
+    nixd
+    nixfmt
+  ];
+
   # Password logins for some work hosts: ssh/scp wrappers (zsh) hand the
   # prompt to ~/.ssh/askpass, which answers only for user@host pairs in
   # ~/.ssh/askpass.allow, from 1Password. All three are encrypted because they
@@ -34,8 +63,4 @@
     }
   '';
 
-  my.packages.extra = with pkgs; [
-    kubernetes-helm
-    k9s
-  ];
 }

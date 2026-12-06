@@ -5,6 +5,7 @@
 # maximize/tile keybindings): it restores them when disabled.
 {
   config,
+  host,
   lib,
   pkgs,
   ...
@@ -19,6 +20,7 @@ let
     ;
 
   extensionDir = p: "${p}/share/gnome-shell/extensions/${p.extensionUuid}";
+  allExtensions = cfg.extensions ++ cfg.extraExtensions;
 in
 {
   options.my.desktop.gnome = {
@@ -39,27 +41,50 @@ in
 
     extensions = lib.mkOption {
       type = lib.types.listOf lib.types.package;
-      default = with pkgs.gnomeExtensions; [
-        advanced-alttab-window-switcher
-        pip-on-top
-        space-bar
-        steal-my-focus-window
-        tiling-shell
-        vicinae
-        window-calls
-      ];
-      description = "Extensions installed from nixpkgs and enabled.";
+      default =
+        with pkgs.gnomeExtensions;
+        [
+          advanced-alttab-window-switcher
+          pip-on-top
+          space-bar
+          steal-my-focus-window
+          tiling-shell
+          vicinae
+          window-calls
+        ]
+        # Ubuntu ships its own dock and tray support.
+        ++ lib.optionals host.nixos [
+          appindicator
+          dash-to-dock
+        ];
+      defaultText = lib.literalMD "a fixed list, plus dash-to-dock and appindicator on NixOS";
+      description = "Extensions installed from nixpkgs and enabled. Setting this replaces the list; use extraExtensions to add to it.";
+    };
+
+    extraExtensions = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = "More extensions from nixpkgs, added to `extensions` (for profiles and hosts).";
     };
 
     extraEnabledExtensions = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      # deckd@tobi is linked in from its own repo (~/Repos/privat/deckd).
-      default = [
+      # Ubuntu's own extensions. deckd@tobi is linked in from its own repo
+      # (~/Repos/privat/deckd).
+      default = lib.optionals (!host.nixos) [
         "ding@rastersoft.com"
         "ubuntu-dock@ubuntu.com"
         "deckd@tobi"
       ];
+      defaultText = lib.literalMD "Ubuntu's desktop icons and dock, and deckd; none on NixOS";
       description = "UUIDs of extensions installed some other way (distro, by hand) to enable.";
+    };
+
+    dockMonitor = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "DP-2";
+      description = "Connector of the monitor the dock prefers; null for the primary one.";
     };
   };
 
@@ -72,14 +97,14 @@ in
         lib.nameValuePair ".local/share/gnome-shell/extensions/${p.extensionUuid}" {
           source = extensionDir p;
         }
-      ) cfg.extensions
+      ) allExtensions
     );
 
     dconf.settings = {
       "org/gnome/shell" = {
         favorite-apps = cfg.favoriteApps;
         disable-user-extensions = false;
-        enabled-extensions = map (p: p.extensionUuid) cfg.extensions ++ cfg.extraEnabledExtensions;
+        enabled-extensions = map (p: p.extensionUuid) allExtensions ++ cfg.extraEnabledExtensions;
         disabled-extensions = [ "tiling-assistant@ubuntu.com" ]; # Ubuntu's, replaced by Tiling Shell
       };
 
@@ -87,9 +112,18 @@ in
       "org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
         accent-color = "orange";
+        gtk-enable-primary-paste = true;
+        clock-show-weekday = true;
+        show-battery-percentage = true;
+      }
+      # Ubuntu's theme; NixOS keeps GNOME's default (Adwaita).
+      // lib.optionalAttrs (!host.nixos) {
         gtk-theme = "Yaru-dark";
         icon-theme = "Yaru-dark";
-        gtk-enable-primary-paste = true;
+      };
+      "org/gnome/desktop/wm/preferences" = {
+        button-layout = "appmenu:minimize,maximize,close";
+        focus-mode = "click";
       };
 
       # Input
@@ -147,10 +181,17 @@ in
         background-opacity = 0.8;
         height-fraction = 0.9;
         multi-monitor = true;
-        preferred-monitor = -2; # by connector, below
-        preferred-monitor-by-connector = "DP-2";
         show-mounts = false;
         show-mounts-only-mounted = false;
+      }
+      // lib.optionalAttrs (cfg.dockMonitor != null) {
+        preferred-monitor = -2; # by connector
+        preferred-monitor-by-connector = cfg.dockMonitor;
+      };
+
+      "org/gnome/shell/extensions/appindicator" = {
+        legacy-tray-enabled = true;
+        icon-size = 24;
       };
 
       "org/gnome/shell/extensions/tilingshell" = {
