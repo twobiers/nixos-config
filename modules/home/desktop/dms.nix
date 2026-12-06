@@ -81,6 +81,9 @@ in
         # All of DMS's animations, in ms (popouts and modals follow it while
         # "sync component speeds" is on, the default).
         animationDuration = 100;
+        # Lock the screen before every suspend (lid, power key, systemctl):
+        # DMS holds a logind sleep delay until its lock is up. Off by default.
+        lockBeforeSuspend = true;
       };
 
       # Screenshot annotation and screen recording; bound to Print in niri.nix.
