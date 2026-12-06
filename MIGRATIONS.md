@@ -73,7 +73,7 @@ from the company repo `PROCYDE/procyde-nixos`, branch `tobi-config`.
 | `desktop.nix`, `audio.nix` (system part) | `modules/nixos/desktop.nix`; 1Password → `profiles/work/nixos.nix` |
 | `audio.nix` (devices, RNNoise, priority) | `modules/home/desktop/audio` + `hosts/tobi-procyde-fw13/home.nix` |
 | `bluetooth.nix`, MT7925 / udev / kernel tweaks | `modules/nixos/hardware/framework-13.nix` |
-| `yubikey.nix`, `tpm2.nix`, `fingerprint-scanner.nix` | `modules/nixos/hardware/security-keys.nix` |
+| `yubikey.nix`, `tpm2.nix`, `fingerprint-scanner.nix` | `modules/nixos/hardware/{yubikey,tpm2,fingerprint}.nix` |
 | `podman.nix`, `docker.nix`, `virt-manager.nix` | `modules/nixos/virtualisation.nix` (podman's `docker-cli` mode dropped: unused next to real Docker) |
 | `firefox.nix` + vicinae policy | `modules/nixos/firefox.nix` |
 | Proton VPN (host) | `modules/nixos/protonvpn.nix` |

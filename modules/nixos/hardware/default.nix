@@ -1,6 +1,8 @@
 {
   imports = [
+    ./fingerprint.nix
     ./framework-13.nix
-    ./security-keys.nix
+    ./tpm2.nix
+    ./yubikey.nix
   ];
 }
