@@ -74,6 +74,13 @@ in
         firstDayOfWeek = -1;
         # Weather for where the machine is (GeoClue, else by IP).
         useAutoLocation = true;
+        # Built-in Amber theme. Set again on every switch, so a theme picked
+        # in the UI only lasts until then.
+        currentThemeName = "amber";
+        currentThemeCategory = "generic";
+        # All of DMS's animations, in ms (popouts and modals follow it while
+        # "sync component speeds" is on, the default).
+        animationDuration = 100;
       };
 
       # Screenshot annotation and screen recording; bound to Print in niri.nix.
