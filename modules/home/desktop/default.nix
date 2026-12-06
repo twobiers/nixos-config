@@ -4,6 +4,11 @@
 { config, lib, ... }:
 let
   cfg = config.my.desktop;
+
+  electronWayland = {
+    ELECTRON_OZONE_PLATFORM_HINT = "auto";
+    NIXOS_OZONE_WL = "1";
+  };
 in
 {
   imports = [
@@ -26,5 +31,17 @@ in
     my.desktop.audio.enable = lib.mkDefault true;
     my.desktop.apps.enable = lib.mkDefault true;
     my.vscode.enable = lib.mkDefault true;
+
+    # Native Wayland for Electron apps instead of XWayland (under X11 they
+    # can't raise their own window in niri, e.g. from a tray click).
+    # ELECTRON_OZONE_PLATFORM_HINT covers Electron apps from anywhere ("auto":
+    # Wayland only when the session has one, so GNOME on Xorg is unaffected);
+    # NIXOS_OZONE_WL makes Nix's Electron wrappers add the flags (on NixOS
+    # also set system-wide, modules/nixos/desktop.nix). An explicit
+    # --ozone-platform flag still wins: the Discord snap passes x11 until
+    # `sudo snap set discord use-x11=false`.
+    home.sessionVariables = electronWayland;
+    # Apps started from the desktop, not a shell (environment.d).
+    systemd.user.sessionVariables = electronWayland;
   };
 }
