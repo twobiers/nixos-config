@@ -22,3 +22,6 @@ ppa:duxlabs/dux-repo
 ppa:duxlabs/dms
 niri-git          # from git, replaces niri (see the niri input in flake.nix); pulls in xwayland-satellite
 dms
+dux-files         # file manager + file chooser in niri (modules/home/desktop/dms.nix)
+dux-search        # file search for DMS's launcher (user service dsearch)
+dux-gop           # CPU/GPU/process monitor CLI

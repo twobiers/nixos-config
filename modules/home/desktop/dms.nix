@@ -1,5 +1,6 @@
-# DMS (Dux Modular Shell), the shell of the niri session (niri.nix): plugins
-# and the settings this repo cares about.
+# DMS (Dux Modular Shell), the shell of the niri session (niri.nix): plugins,
+# the settings this repo cares about, and niri's portal preferences (Dux Files
+# as file chooser).
 #
 # DMS keeps everything in ~/.config/dms/settings.json and changes it from its
 # settings UI, so the file stays DMS's own. On every switch the keys in
@@ -100,9 +101,22 @@ in
 
     home.packages = cfg.packages;
 
-    xdg.configFile = lib.mapAttrs' (
-      id: src: lib.nameValuePair "dms/plugins/${id}" { source = src; }
-    ) cfg.plugins;
+    xdg.configFile =
+      lib.mapAttrs' (id: src: lib.nameValuePair "dms/plugins/${id}" { source = src; }) cfg.plugins
+      // {
+        # niri's portal preferences (from its niri-portals.conf; GNOME has its
+        # own), with Dux Files as the file chooser. Dux Files itself comes from the
+        # system: programs.dux-files on NixOS, the PPA on Ubuntu.
+        "xdg-desktop-portal/niri-portals.conf".text = lib.generators.toINI { } {
+          preferred = {
+            default = "gnome;gtk;";
+            "org.freedesktop.impl.portal.Access" = "gtk;";
+            "org.freedesktop.impl.portal.FileChooser" = "dfiles;gtk;";
+            "org.freedesktop.impl.portal.Notification" = "gtk;";
+            "org.freedesktop.impl.portal.Secret" = "oo7-portal;gnome-keyring;";
+          };
+        };
+      };
 
     home.activation = {
       # Plugins installed through DMS (`dms plugins install`) are symlinks into

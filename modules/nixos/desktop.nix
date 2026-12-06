@@ -37,6 +37,18 @@ in
       programs.gpu-screen-recorder.enable = true;
       # DMS's weather finds its location through GeoClue (GNOME enables it too).
       services.geoclue2.enable = true;
+
+      # The Dux apps around DMS. Dux Files is the file chooser in niri
+      # (modules/home/desktop/dms.nix); it also registers as the desktop's
+      # file manager (org.freedesktop.FileManager1), as Nautilus does.
+      programs.dux-files = {
+        enable = true;
+        portal.enable = true;
+      };
+      # File search for DMS's launcher, a user service in every session.
+      programs.dux-search.enable = true;
+      # CPU/GPU/process monitor CLI (DMS has its own built in).
+      environment.systemPackages = [ pkgs.dux-gop ];
     })
     (lib.mkIf cfg.enable {
       services = {
