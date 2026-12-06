@@ -16,6 +16,10 @@ creation_rules:
   - path_regex: secrets/work\.yaml$
     key_groups:
       - age: [*user_tobi]
+  # Whole files (images etc.), encrypted as binary.
+  - path_regex: secrets/work/[^/]+$
+    key_groups:
+      - age: [*user_tobi]
   - path_regex: secrets/hosts/[^/]+\.yaml$
     key_groups:
       - age: [*user_tobi] # add the host key here per host

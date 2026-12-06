@@ -5,11 +5,33 @@
 # a `my.*` module, switched on by the work + laptop profiles. Company data
 # (internal hosts, clusters) is never written here in plain text: this repo is
 # public, so it comes from sops (secrets/hosts/tobi-procyde-fw13.yaml).
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   imports = [ ./hardware.nix ];
 
   networking.hostName = "tobi-procyde-fw13";
+
+  # secrets/hosts/tobi-procyde-fw13.yaml, decrypted with the host key.
+  sops.secrets = {
+    # `[name]` sections for `hostenv switch <name>`; wheel may read them.
+    "hostenv/environments" = {
+      group = "wheel";
+      mode = "0440";
+    };
+    # Always-active entries (local test domains, a dev cluster), read by dnsmasq.
+    "hosts/static" = {
+      owner = "dnsmasq";
+      restartUnits = [ "dnsmasq.service" ];
+    };
+  };
+
+  my.hostenv = {
+    enable = true;
+    environmentsFile = config.sops.secrets."hostenv/environments".path;
+    staticHostsFile = config.sops.secrets."hosts/static".path;
+  };
+  # Runtime edits to /etc/hosts survive rebuilds.
+  my.mutableHosts.enable = true;
 
   my = {
     hardware = {

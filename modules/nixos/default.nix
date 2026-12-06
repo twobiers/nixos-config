@@ -8,6 +8,8 @@
     ./secrets.nix
     ./desktop.nix
     ./firefox.nix
+    ./hostenv.nix
+    ./mutable-hosts.nix
     ./protonvpn.nix
     ./virtualisation.nix
     ./hardware

@@ -16,6 +16,46 @@
 
   my.kubernetes.enable = lib.mkDefault true;
 
+  # Company kubeconfig (all OIDC clusters as contexts in one file; kubie
+  # picks up ~/.kube/*). 0600: kubie opens kubeconfigs read-write.
+  sops.secrets."kube/procyde" = {
+    path = "${config.home.homeDirectory}/.kube/procyde.yaml";
+    mode = "0600";
+  };
+
+  # Company wallpaper, an encrypted binary.
+  sops.secrets.wallpaper = {
+    sopsFile = ../../secrets/work/wallpaper;
+    format = "binary";
+    path = "${config.xdg.dataHome}/backgrounds/work.png";
+  };
+  dconf.settings."org/gnome/desktop/background" =
+    let
+      uri = "file://${config.sops.secrets.wallpaper.path}";
+    in
+    {
+      picture-uri = uri;
+      picture-uri-dark = uri;
+    };
+
+  # WorkAdventure as a Brave app window. URL and window class are secret.
+  sops.secrets."workadventure/url" = { };
+  sops.secrets."workadventure/wm-class" = { };
+  sops.templates."workadventure.desktop" = {
+    path = "${config.xdg.dataHome}/applications/workadventure.desktop";
+    content = ''
+      [Desktop Entry]
+      Type=Application
+      Name=WorkAdventure
+      Comment=Virtual office
+      Exec=brave --app=${config.sops.placeholder."workadventure/url"}
+      Icon=${./workadventure.png}
+      Categories=Network;WebBrowser;
+      StartupWMClass=${config.sops.placeholder."workadventure/wm-class"}
+      Terminal=false
+    '';
+  };
+
   my.desktop = {
     brave = {
       enable = lib.mkDefault true;

@@ -37,7 +37,7 @@ in
       };
 
       virtualisation.containers.containersConf.settings = {
-        containers.pids_limit = 16384; # some workloads (e.g. IRONCYDE) need many PIDs
+        containers.pids_limit = 16384; # some (work) container workloads need many PIDs
         engine.helper_binaries_dir = [
           "${pkgs.netavark}/bin"
           "${pkgs.aardvark-dns}/bin"

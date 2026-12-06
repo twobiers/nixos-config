@@ -62,7 +62,7 @@ from the company repo `PROCYDE/procyde-nixos`, branch `tobi-config`.
 | 2 | System modules: desktop, Firefox, Proton VPN, virtualisation, Framework fixes, YubiKey/TPM2/fingerprint, 1Password | done, not built yet |
 | 3 | Shared audio module (devices, priority, RNNoise, hidden nodes) | done, not tested on the laptop |
 | 4 | User level: vicinae, Brave, autostart, GNOME on NixOS, Kubernetes tools, opencode memory limit, VS Code extensions, apps | done, not built yet |
-| 5 | Company data through sops: `/etc/hosts` entries, `hostenv` environments, kubeconfigs, wallpaper, WorkAdventure | open; needs the laptop's host key |
+| 5 | Company data through sops: `/etc/hosts` entries, `hostenv` environments, kubeconfigs, wallpaper, WorkAdventure | done; system secrets still need the laptop's host key |
 | 6 | Cut-over on the laptop | open |
 
 ### Where things went
@@ -86,7 +86,23 @@ from the company repo `PROCYDE/procyde-nixos`, branch `tobi-config`.
 | package lists | `modules/nixos/core.nix` (distro basics), `profiles/work/home.nix`, host |
 | overlays: Element icon, kubectl-view-secret completions | `overlays/default.nix` |
 | krr / prometrix packages | dropped: nixpkgs has krr 1.28.0 |
-| `host-env.nix`, `mutable-hosts.nix` | phase 5 |
+| `host-env.nix` | `modules/nixos/hostenv.nix`: all environments in one encrypted file (`[name]` sections), plus an always-on static hosts file for dnsmasq |
+| `mutable-hosts.nix` | `modules/nixos/mutable-hosts.nix` |
+| `kubernetes.nix` kubeconfigs | one kubeconfig with all OIDC contexts, `~/.kube/procyde.yaml` (sops, `secrets/work.yaml`) |
+| wallpaper, WorkAdventure entry | `profiles/work/home.nix` (sops; the entry is a template, only URL and window class are secret) |
+
+### Where the company data is
+
+Nothing readable in this repo names company infrastructure; keep it that way
+(file names and sops key names are not encrypted either).
+
+| Data | Secret | Ends up at |
+|---|---|---|
+| `hostenv` environments | `secrets/hosts/tobi-procyde-fw13.yaml`: `hostenv/environments` | `/run/secrets/hostenv/environments` (root:wheel 0440) |
+| static hosts entries | `secrets/hosts/tobi-procyde-fw13.yaml`: `hosts/static` | `/run/secrets/hosts/static` (dnsmasq) |
+| kubeconfig | `secrets/work.yaml`: `kube/procyde` | `~/.kube/procyde.yaml` (0600) |
+| WorkAdventure URL, window class | `secrets/work.yaml`: `workadventure/*` | `~/.local/share/applications/workadventure.desktop` |
+| wallpaper | `secrets/work/wallpaper` (binary) | `~/.local/share/backgrounds/work.png` |
 
 ### Behaviour that changes on the laptop
 
@@ -99,6 +115,10 @@ from the company repo `PROCYDE/procyde-nixos`, branch `tobi-config`.
 - PipeWire clock drop-in (48 kHz, large buffers, ~40 ms) applies here too.
 - EasyEffects runs as a user service.
 - 1Password autostarts with `--silent`.
+- One kubeconfig file with all company contexts instead of one file per
+  cluster; the old `~/.kube/oidc@*.yaml` files can go.
+- The static hosts entries come from dnsmasq. `/etc/hosts` is mutable and was
+  seeded with the same entries earlier; they can be removed from there.
 - No hand-written `code.desktop` / `kitty.desktop`: `useUserPackages` should
   make the icons resolvable.
 
@@ -127,9 +147,14 @@ sudo systemctl restart nix-daemon
 
 ### Cut-over
 
-1. Add the laptop's host key to `.sops.yaml`:
-   `ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`, then
-   `sops updatekeys secrets/hosts/tobi-procyde-fw13.yaml`.
+1. Secrets:
+   - Add the laptop's host key to `.sops.yaml`
+     (`ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`, as
+     `&host_tobi-procyde-fw13`, in the `secrets/hosts/` rule), then
+     `sops updatekeys secrets/hosts/tobi-procyde-fw13.yaml`. Without it the
+     system secrets (dnsmasq hosts, `hostenv`) fail to decrypt on activation.
+   - Copy the user age key to `~/.config/sops/age/keys.txt` on the laptop
+     (mode 0600) for the Home Manager secrets.
 2. Build and compare: `nh os build .` then
    `nvd diff /run/current-system result`.
 3. `sudo nixos-rebuild test --flake .#tobi-procyde-fw13` (no boot entry; a
