@@ -30,6 +30,14 @@
     };
   };
 
+  # UEFI + systemd-boot. Boot counting: if a generation fails to boot
+  # repeatedly, systemd-boot falls back to the previous entry on its own.
+  boot.loader = {
+    systemd-boot.enable = lib.mkDefault true;
+    systemd-boot.bootCounting.enable = lib.mkDefault true;
+    efi.canTouchEfiVariables = lib.mkDefault true;
+  };
+
   time.timeZone = lib.mkDefault "Europe/Berlin";
   i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
 

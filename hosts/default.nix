@@ -27,6 +27,15 @@
     nixos = false;
   };
 
+  # Work laptop (Framework 13, AMD).
+  tobi-procyde-fw13 = {
+    system = "x86_64-linux";
+    user = "tobi";
+    context = "work";
+    formFactor = "laptop";
+    nixos = true;
+  };
+
   # A throwaway NixOS machine to try things out:
   #   nix run .#nixosConfigurations.sandbox-vm.config.system.build.vm
   # Also serves as the template for your first real NixOS host.
