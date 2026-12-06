@@ -88,7 +88,7 @@ from the company repo `PROCYDE/procyde-nixos`, branch `tobi-config`.
 | krr / prometrix packages | dropped: nixpkgs has krr 1.28.0 |
 | `host-env.nix` | `modules/nixos/hostenv.nix`: all environments in one encrypted file (`[name]` sections), plus an always-on static hosts file for dnsmasq |
 | `mutable-hosts.nix` | `modules/nixos/mutable-hosts.nix` |
-| `kubernetes.nix` kubeconfigs | one kubeconfig with all OIDC contexts, `~/.kube/procyde.yaml` (sops, `secrets/work.yaml`) |
+| `kubernetes.nix` kubeconfigs | one encrypted bundle (`secrets/work.yaml`), split at runtime into `~/.kube/oidc@<cluster>.yaml` by `my.kubernetes.kubeconfigBundles` |
 | wallpaper, WorkAdventure entry | `profiles/work/home.nix` (sops; the entry is a template, only URL and window class are secret) |
 
 ### Where the company data is
@@ -100,7 +100,7 @@ Nothing readable in this repo names company infrastructure; keep it that way
 |---|---|---|
 | `hostenv` environments | `secrets/hosts/tobi-procyde-fw13.yaml`: `hostenv/environments` | `/run/secrets/hostenv/environments` (root:wheel 0440) |
 | static hosts entries | `secrets/hosts/tobi-procyde-fw13.yaml`: `hosts/static` | `/run/secrets/hosts/static` (dnsmasq) |
-| kubeconfig | `secrets/work.yaml`: `kube/procyde` | `~/.kube/procyde.yaml` (0600) |
+| kubeconfigs (bundle) | `secrets/work.yaml`: `kube/procyde` | split into `~/.kube/oidc@<cluster>.yaml` (0600) by the `kubeconfig-split` user service |
 | WorkAdventure URL, window class | `secrets/work.yaml`: `workadventure/*` | `~/.local/share/applications/workadventure.desktop` |
 | wallpaper | `secrets/work/wallpaper` (binary) | `~/.local/share/backgrounds/work.png` |
 
@@ -115,8 +115,10 @@ Nothing readable in this repo names company infrastructure; keep it that way
 - PipeWire clock drop-in (48 kHz, large buffers, ~40 ms) applies here too.
 - EasyEffects runs as a user service.
 - 1Password autostarts with `--silent`.
-- One kubeconfig file with all company contexts instead of one file per
-  cluster; the old `~/.kube/oidc@*.yaml` files can go.
+- The `~/.kube/oidc@<cluster>.yaml` files keep their names, but are now
+  regular files written by the `kubeconfig-split` user service after sops-nix
+  (instead of Home Manager links copied by an activation script). A cluster
+  removed from the bundle loses its file on the next switch.
 - The static hosts entries come from dnsmasq. `/etc/hosts` is mutable and was
   seeded with the same entries earlier; they can be removed from there.
 - No hand-written `code.desktop` / `kitty.desktop`: `useUserPackages` should

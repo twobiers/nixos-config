@@ -16,12 +16,11 @@
 
   my.kubernetes.enable = lib.mkDefault true;
 
-  # Company kubeconfig (all OIDC clusters as contexts in one file; kubie
-  # picks up ~/.kube/*). 0600: kubie opens kubeconfigs read-write.
-  sops.secrets."kube/procyde" = {
-    path = "${config.home.homeDirectory}/.kube/procyde.yaml";
-    mode = "0600";
-  };
+  # Company clusters: one encrypted bundle (all OIDC contexts), split into
+  # ~/.kube/<context>.yaml per cluster at runtime, so no cluster names end up
+  # in this repo.
+  sops.secrets."kube/procyde" = { };
+  my.kubernetes.kubeconfigBundles = [ config.sops.secrets."kube/procyde".path ];
 
   # Company wallpaper, an encrypted binary.
   sops.secrets.wallpaper = {

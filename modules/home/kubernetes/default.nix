@@ -8,9 +8,57 @@
 }:
 let
   cfg = config.my.kubernetes;
+
+  # Bundles -> one ~/.kube/<context>.yaml per context. Context names only
+  # exist inside the (encrypted) bundles, never in this repo. Files from an
+  # earlier run whose context is gone are removed.
+  kubeconfig-split = pkgs.writeShellScript "kubeconfig-split" ''
+    set -euo pipefail
+    PATH=${
+      lib.makeBinPath [
+        pkgs.kubectl
+        pkgs.coreutils
+      ]
+    }
+    dir="$HOME/.kube"
+    state="${config.xdg.stateHome}/kubeconfig-split/managed"
+    mkdir -p "$dir" "$(dirname "$state")"
+    written=()
+    for bundle in ${lib.escapeShellArgs cfg.kubeconfigBundles}; do
+      for ctx in $(kubectl --kubeconfig "$bundle" config get-contexts -o name); do
+        f="$dir/$ctx.yaml"
+        tmp=$(mktemp "$dir/.split.XXXXXX") # dot file: kubie skips those
+        kubectl --kubeconfig "$bundle" config view --flatten --minify --context "$ctx" >"$tmp"
+        chmod 600 "$tmp"
+        mv -f "$tmp" "$f"
+        written+=("$f")
+      done
+    done
+    if [ -f "$state" ]; then
+      while read -r f; do
+        keep=0
+        for w in "''${written[@]}"; do [ "$w" = "$f" ] && keep=1; done
+        [ $keep -eq 1 ] || rm -f "$f"
+      done <"$state"
+    fi
+    printf '%s\n' "''${written[@]}" >"$state"
+  '';
 in
 {
-  options.my.kubernetes.enable = lib.mkEnableOption "Kubernetes CLI tooling";
+  options.my.kubernetes = {
+    enable = lib.mkEnableOption "Kubernetes CLI tooling";
+
+    kubeconfigBundles = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = lib.literalExpression ''[ config.sops.secrets."kube/work".path ]'';
+      description = ''
+        Runtime paths of kubeconfigs with several contexts (usually sops
+        secrets). After sops-nix decrypts them, each context is written to
+        ~/.kube/<context>.yaml (0600) for kubie.
+      '';
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
@@ -84,5 +132,18 @@ in
     '';
 
     home.file.".kube/kubie.yaml".source = ./kubie.yaml;
+
+    systemd.user.services.kubeconfig-split = lib.mkIf (cfg.kubeconfigBundles != [ ]) {
+      Unit = {
+        Description = "Split kubeconfig bundles into one file per context";
+        After = [ "sops-nix.service" ];
+      };
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${kubeconfig-split}";
+      };
+      # sops-nix is restarted on every switch; this runs after it each time.
+      Install.WantedBy = [ "sops-nix.service" ];
+    };
   };
 }
