@@ -20,11 +20,26 @@ fmt:
 update:
     nix flake update
 
-# Install the Ubuntu system packages listed in ubuntu/apt-packages.txt (missing ones only)
+# Install the Ubuntu system packages (and PPAs) listed in ubuntu/apt-packages.txt (missing ones only)
 apt:
     #!/usr/bin/env bash
     set -euo pipefail
-    mapfile -t want < <(sed 's/#.*//' ubuntu/apt-packages.txt | awk 'NF { print $1 }')
+    mapfile -t entries < <(sed 's/#.*//' ubuntu/apt-packages.txt | awk 'NF { print $1 }')
+    want=()
+    added=0
+    for e in "${entries[@]}"; do
+      if [[ $e == ppa:* ]]; then
+        # Launchpad PPA ppa:<user>/<name> -> a sources file named <user>-ubuntu-<name>-*
+        p=${e#ppa:}
+        if ! ls /etc/apt/sources.list.d/"${p%%/*}-ubuntu-${p#*/}"-* >/dev/null 2>&1; then
+          sudo add-apt-repository -y -n "$e"
+          added=1
+        fi
+      else
+        want+=("$e")
+      fi
+    done
+    (( added )) && sudo apt-get update
     missing=()
     for p in "${want[@]}"; do
       dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" || missing+=("$p")

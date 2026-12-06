@@ -26,6 +26,22 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # niri from git (overlays/default.nix): the release after 26.04 brings
+    # binds on a modifier tap (Super alone opens the launcher). Built locally,
+    # against our nixpkgs so niri's mesa matches the system's. Ubuntu uses the
+    # PPA's niri-git (ubuntu/apt-packages.txt); keep both near the same commit.
+    # Back to nixpkgs' niri once it has a release with that.
+    niri = {
+      url = "github:niri-wm/niri";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # DMS plugins (modules/home/desktop/dms.nix), e.g. Quick Capture.
+    dms-plugins = {
+      url = "github:hthienloc/dms-plugins";
+      flake = false;
+    };
+
     # vicinae launcher from upstream: nixpkgs lags behind. No `follows`: built
     # against its own nixpkgs, so its binary cache (below) has it.
     vicinae.url = "github:vicinaehq/vicinae";

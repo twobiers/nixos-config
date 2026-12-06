@@ -44,7 +44,21 @@
   };
 
   time.timeZone = lib.mkDefault "Europe/Berlin";
+  # English, with German formats (as an Ubuntu install with region Germany):
+  # weeks start on Monday, 24 h clock, metric, A4, euro. Desktop shells (DMS,
+  # GNOME) take their week start, clock and units from here.
   i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
+  i18n.extraLocaleSettings = lib.genAttrs [
+    "LC_ADDRESS"
+    "LC_IDENTIFICATION"
+    "LC_MEASUREMENT"
+    "LC_MONETARY"
+    "LC_NAME"
+    "LC_NUMERIC"
+    "LC_PAPER"
+    "LC_TELEPHONE"
+    "LC_TIME"
+  ] (_: lib.mkDefault "de_DE.UTF-8");
 
   # German keyboard on the console, in GDM and as the X11 default. Inside the
   # GNOME session the user's input-sources (gnome.nix) apply.

@@ -8,6 +8,8 @@ in
 {
   imports = [
     ./gnome.nix
+    ./niri.nix
+    ./dms.nix
     ./apps.nix
     ./audio
     ./autostart.nix
@@ -20,6 +22,7 @@ in
     my.fonts.enable = lib.mkDefault true;
     my.kitty.enable = lib.mkDefault true;
     my.desktop.gnome.enable = lib.mkDefault true;
+    my.desktop.niri.enable = lib.mkDefault true;
     my.desktop.audio.enable = lib.mkDefault true;
     my.desktop.apps.enable = lib.mkDefault true;
     my.vscode.enable = lib.mkDefault true;

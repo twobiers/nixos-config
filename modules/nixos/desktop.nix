@@ -1,4 +1,4 @@
-# Graphical system: GNOME on GDM, PipeWire, printing. Enabled by the
+# Graphical system: GNOME and niri (with DMS) on GDM, PipeWire, printing. Enabled by the
 # desktop/laptop profiles. Per-device audio tweaks are user-level drop-ins
 # (modules/home/desktop/audio), so they work on Ubuntu too.
 {
@@ -12,10 +12,32 @@ let
   cfg = config.my.desktop;
 in
 {
-  options.my.desktop.enable = lib.mkEnableOption "graphical system";
+  options.my.desktop = {
+    enable = lib.mkEnableOption "graphical system";
+    niri.enable = lib.mkEnableOption "the niri session with DMS (Dux Modular Shell), next to GNOME" // {
+      default = cfg.enable;
+      defaultText = lib.literalExpression "config.my.desktop.enable";
+    };
+  };
 
   config = lib.mkMerge [
     { programs.vicinae.input-server.enable = lib.mkDefault cfg.enable; }
+    # Its config.kdl comes from Home Manager (modules/home/desktop/niri.nix).
+    # programs.niri also sets up the portals and gnome-keyring, and makes niri
+    # the login screen's default session; GDM then remembers the last pick.
+    (lib.mkIf cfg.niri.enable {
+      programs.niri.enable = true;
+      programs.dux-shell = {
+        enable = true;
+        # Not graphical-session.target: that is also reached in GNOME.
+        systemd.target = "niri.service";
+      };
+      # Recording backend of DMS's Quick Capture plugin; this adds the
+      # privileged helper it needs to capture whole screens.
+      programs.gpu-screen-recorder.enable = true;
+      # DMS's weather finds its location through GeoClue (GNOME enables it too).
+      services.geoclue2.enable = true;
+    })
     (lib.mkIf cfg.enable {
       services = {
         displayManager.gdm.enable = true;

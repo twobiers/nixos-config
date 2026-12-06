@@ -1,6 +1,7 @@
 # System-level packages for Ubuntu hosts that Home Manager can't provide
 # (login shell, setuid helpers, system services, plugins of apt-installed apps).
 # Install missing ones with `just apt`. On NixOS these become NixOS options.
+# Lines starting with ppa: are repositories, added before installing.
 
 zsh               # login shell (chsh needs it in /etc/shells)
 
@@ -13,3 +14,11 @@ passt             # rootless networking
 
 # desktop
 python3-nautilus  # Nautilus extensions, e.g. "Open in kitty"
+
+# niri + DMS (Dux Modular Shell), needs Ubuntu 26.04+. The niri session file,
+# systemd units and DMS's lock screen PAM need system paths, so not from Nix.
+# Config: modules/home/desktop/niri.nix.
+ppa:duxlabs/dux-repo
+ppa:duxlabs/dms
+niri-git          # from git, replaces niri (see the niri input in flake.nix); pulls in xwayland-satellite
+dms

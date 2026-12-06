@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "dms-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796515827,
+        "narHash": "sha256-9B4YYUlw9VLCT+ITIc+9uajIL26qBNDNyY6qNOAV7Gg=",
+        "owner": "hthienloc",
+        "repo": "dms-plugins",
+        "rev": "ee5951ae17acd191e32a8f99ff978834720810e9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hthienloc",
+        "repo": "dms-plugins",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -50,6 +66,26 @@
       "original": {
         "owner": "galenguyer",
         "repo": "nano-syntax-highlighting",
+        "type": "github"
+      }
+    },
+    "niri": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796448630,
+        "narHash": "sha256-rKSRxjoZk2/zxcRRtRphn3NBBWdL0EUBbnVj4qAfi2Q=",
+        "owner": "niri-wm",
+        "repo": "niri",
+        "rev": "cdd93aa124872d7e6e13a8bac95522e688d7583d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "niri-wm",
+        "repo": "niri",
         "type": "github"
       }
     },
@@ -141,9 +177,11 @@
     },
     "root": {
       "inputs": {
+        "dms-plugins": "dms-plugins",
         "home-manager": "home-manager",
         "ls-colors": "ls-colors",
         "nano-syntax-highlighting": "nano-syntax-highlighting",
+        "niri": "niri",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",

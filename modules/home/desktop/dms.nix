@@ -1,0 +1,128 @@
+# DMS (Dux Modular Shell), the shell of the niri session (niri.nix): plugins
+# and the settings this repo cares about.
+#
+# DMS keeps everything in ~/.config/dms/settings.json and changes it from its
+# settings UI, so the file stays DMS's own. On every switch the keys in
+# `settings` are merged in; anything else changed in the UI is kept.
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.my.desktop.dms;
+  json = pkgs.formats.json { };
+  dmsDir = "${config.xdg.configHome}/dms";
+
+  # mergeJson FILE PATCH: deep-merge PATCH into FILE (created if missing).
+  mergeJson = pkgs.writeShellScript "dms-merge-json" ''
+    set -eu
+    mkdir -p "$(dirname "$1")"
+    if [ -s "$1" ]; then
+      ${lib.getExe pkgs.jq} -s '.[0] * .[1]' "$1" "$2" > "$1.tmp"
+      mv "$1.tmp" "$1"
+    else
+      install -m 644 "$2" "$1"
+    fi
+  '';
+
+  # dropPlugin DMS_DIR ID: forget a plugin DMS installed itself.
+  dropPlugin = pkgs.writeShellScript "dms-drop-plugin" ''
+    set -eu
+    rm -f "$1/plugins/$2" "$1/plugins/$2.meta"
+    if [ -f "$1/plugins.lock.json" ]; then
+      ${lib.getExe pkgs.jq} --arg id "$2" 'del(.plugins[$id])' "$1/plugins.lock.json" > "$1/plugins.lock.json.tmp"
+      mv "$1/plugins.lock.json.tmp" "$1/plugins.lock.json"
+    fi
+  '';
+in
+{
+  options.my.desktop.dms = {
+    enable = lib.mkEnableOption "DMS plugins and settings";
+
+    settings = lib.mkOption {
+      inherit (json) type;
+      default = { };
+      description = "Keys merged into ~/.config/dms/settings.json on every switch.";
+    };
+
+    plugins = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = { };
+      description = "Plugin id -> plugin directory, linked into ~/.config/dms/plugins and enabled.";
+    };
+
+    packages = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = "Tools the plugins call (installed for the user).";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    my.desktop.dms = {
+      settings = {
+        # ISO dates in the bar clock and on the lock screen. Dates are the one
+        # thing DMS doesn't take from the locale (its fallback is "ddd d").
+        clockDateFormat = "yyyy-MM-dd";
+        lockDateFormat = "yyyy-MM-dd";
+        # -1 = from the locale (LC_TIME=de_DE: Monday). The 12/24 h clock
+        # ("auto") and units follow the locale already.
+        firstDayOfWeek = -1;
+        # Weather for where the machine is (GeoClue, else by IP).
+        useAutoLocation = true;
+      };
+
+      # Screenshot annotation and screen recording; bound to Print in niri.nix.
+      # The tools it lists as requirements follow (pkill is part of the base
+      # system everywhere).
+      plugins.quickCapture = "${inputs.dms-plugins}/quickCapture";
+      packages = with pkgs; [
+        ffmpeg # video thumbnails
+        imagemagick # WebP/JPEG export, OCR/QR crop
+        img2pdf # PDF export
+        # OCR, English and German only (all languages are several hundred MB).
+        (tesseract.override {
+          enableLanguages = [
+            "eng"
+            "deu"
+          ];
+        })
+        # Recording: NixOS adds gpu-screen-recorder (modules/nixos/desktop.nix),
+        # which needs a privileged helper. Without it, as on Ubuntu, the
+        # plugin falls back to wf-recorder (no audio, no pause).
+        wf-recorder
+        zbar # QR codes
+      ];
+    };
+
+    home.packages = cfg.packages;
+
+    xdg.configFile = lib.mapAttrs' (
+      id: src: lib.nameValuePair "dms/plugins/${id}" { source = src; }
+    ) cfg.plugins;
+
+    home.activation = {
+      # Plugins installed through DMS (`dms plugins install`) are symlinks into
+      # its git cache; replace those with the ones declared here instead of
+      # moving them aside, as a backup next to them would load twice.
+      dmsDropUnmanagedPlugins = lib.hm.dag.entryBefore [ "checkLinkTargets" ] (
+        lib.concatMapStrings (id: ''
+          p=${lib.escapeShellArg "${dmsDir}/plugins/${id}"}
+          if [ -L "$p" ] && [[ "$(readlink "$p")" != /nix/store/* ]]; then
+            run ${dropPlugin} ${lib.escapeShellArg dmsDir} ${lib.escapeShellArg id}
+          fi
+        '') (lib.attrNames cfg.plugins)
+      );
+
+      dmsSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        run ${mergeJson} ${lib.escapeShellArg "${dmsDir}/settings.json"} ${json.generate "dms-settings.json" cfg.settings}
+        run ${mergeJson} ${lib.escapeShellArg "${dmsDir}/plugin_settings.json"} ${
+          json.generate "dms-plugin-settings.json" (lib.mapAttrs (_: _: { enabled = true; }) cfg.plugins)
+        }
+      '';
+    };
+  };
+}
