@@ -115,6 +115,11 @@ Nothing readable in this repo names company infrastructure; keep it that way
 - PipeWire clock drop-in (48 kHz, large buffers, ~40 ms) applies here too.
 - EasyEffects runs as a user service.
 - 1Password autostarts with `--silent`.
+- GNOME's own SSH agent (gcr) is off, so GUI apps really get 1Password's
+  agent (before, gcr overrode `SSH_AUTH_SOCK` in the user session).
+- sshd still runs (it creates the host key for sops) but port 22 is closed.
+- vicinae's input server (reads all keyboard input) is only executable by the
+  `vicinae-input` group, which holds only the desktop user.
 - The `~/.kube/oidc@<cluster>.yaml` files keep their names, but are now
   regular files written by the `kubeconfig-split` user service after sops-nix
   (instead of Home Manager links copied by an activation script). A cluster
@@ -126,8 +131,10 @@ Nothing readable in this repo names company infrastructure; keep it that way
 
 ### To check on the laptop (phase 6)
 
-- `wpctl status`: the noise-suppressed sources record from the default
-  source. For a fixed mic, set `noiseSuppression.target` to its exact node name.
+- `wpctl status` / `pw-dump`: set `noiseSuppression.target` for `c920` and
+  `internal-mic` (`hosts/tobi-procyde-fw13/home.nix`) to their exact mic node
+  names; until then every switch warns, and the filtered sources record from
+  the default source. Then check that the expected mic is the default.
 - Dock icons for VS Code and kitty.
 - vicinae paste (input server) and the Firefox/Brave integration.
 - YubiKey for sudo/login, fingerprint enrolment still there, Bluetooth after

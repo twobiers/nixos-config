@@ -20,15 +20,25 @@ let
   noiseSuppressed = lib.filterAttrs (_: d: d.noiseSuppression.enable) enabledDevices;
 
   # Highest priority first. WirePlumber picks the available node with the
-  # highest priority.session as the default.
+  # highest priority.session as the default. ALSA gives built-in devices
+  # around 1000-2000 on its own, so listed devices start above that.
   priorityOf =
     base: list: name:
     let
       i = lib.lists.findFirstIndex (n: n == name) null list;
     in
     if i == null then null else base - i;
-  outputPriority = priorityOf 2000 cfg.priority.outputs;
-  inputPriority = priorityOf 1000 cfg.priority.inputs;
+  outputPriority = priorityOf 3000 cfg.priority.outputs;
+  inputPriority = priorityOf 3000 cfg.priority.inputs;
+  # The raw mic behind a noise-suppressed source: below every other source,
+  # so the filtered one wins, but in list order among themselves (an untargeted
+  # filter falls back to the best raw source).
+  rawInputPriority =
+    name:
+    let
+      p = priorityOf 100 cfg.priority.inputs name;
+    in
+    if p == null then 50 else p;
 
   match = pattern: [ { "node.name" = "~${pattern}"; } ];
 
@@ -37,6 +47,9 @@ let
   noiseSource = name: d: {
     name = "libpipewire-module-filter-chain";
     args = {
+      # One link group for all of them: WirePlumber never links nodes of the
+      # same group, so one filtered source can't record from another.
+      "node.link-group" = "rnnoise-sources";
       "node.description" = d.noiseSuppression.description;
       "media.name" = d.noiseSuppression.description;
       "filter.graph".nodes = [
@@ -74,10 +87,14 @@ let
             d.outputProps
             // lib.optionalAttrs (outputPriority name != null) { "priority.session" = outputPriority name; };
         }
-        # A noise-suppressed device is preferred through its filter source.
         ++ lib.optional (d.input != null && !d.noiseSuppression.enable && inputPriority name != null) {
           matches = match d.input;
           actions.update-props."priority.session" = inputPriority name;
+        }
+        # A noise-suppressed device is preferred through its filter source.
+        ++ lib.optional (d.input != null && d.noiseSuppression.enable) {
+          matches = match d.input;
+          actions.update-props."priority.session" = rawInputPriority name;
         }
       ) enabledDevices
     )
@@ -123,7 +140,11 @@ let
           target = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            description = "Exact node.name to record from; null follows the default source.";
+            description = ''
+              Exact node.name of this device's mic (see `wpctl status` /
+              `pw-dump`). null records from whatever the default source is,
+              which is rarely this device.
+            '';
           };
         };
       };
@@ -171,6 +192,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    warnings = lib.mapAttrsToList (
+      name: _:
+      "my.desktop.audio.devices.${name}.noiseSuppression.target is not set: its noise-suppressed source records from the default source, not from ${name}."
+    ) (lib.filterAttrs (_: d: d.noiseSuppression.target == null) noiseSuppressed);
+
     assertions = [
       {
         # The LADSPA plugin is loaded into the system's PipeWire process; on

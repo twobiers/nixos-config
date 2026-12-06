@@ -10,8 +10,11 @@ in
     defaultSopsFile = lib.mkIf (builtins.pathExists secretsFile) secretsFile;
   };
 
+  # sshd mainly creates the host key sops decrypts with; it isn't reachable
+  # from outside unless a host opens the port.
   services.openssh = {
     enable = lib.mkDefault true;
+    openFirewall = lib.mkDefault false;
     settings = {
       PasswordAuthentication = false;
       PermitRootLogin = "no";

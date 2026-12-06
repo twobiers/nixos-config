@@ -25,7 +25,15 @@ let
     mkdir -p "$dir" "$(dirname "$state")"
     written=()
     for bundle in ${lib.escapeShellArgs cfg.kubeconfigBundles}; do
-      for ctx in $(kubectl --kubeconfig "$bundle" config get-contexts -o name); do
+      # Any failure must stop here: the cleanup below would otherwise delete
+      # every file of the previous run. (A failing command inside `for ... in
+      # $(...)` doesn't trip set -e, so read the contexts on their own line.)
+      if [ ! -r "$bundle" ]; then
+        echo "kubeconfig-split: cannot read $bundle" >&2
+        exit 1
+      fi
+      ctxs=$(kubectl --kubeconfig "$bundle" config get-contexts -o name)
+      for ctx in $ctxs; do
         f="$dir/$ctx.yaml"
         tmp=$(mktemp "$dir/.split.XXXXXX") # dot file: kubie skips those
         kubectl --kubeconfig "$bundle" config view --flatten --minify --context "$ctx" >"$tmp"
@@ -77,8 +85,15 @@ in
       kubefwd
       kubelogin-oidc
       kubernetes-helm
-      minikube
+      # minikube also ships a bin/kubectl; the real one above wins.
+      (lib.lowPrio minikube)
       stern
+
+      # `kubectl view-secret <TAB>`: kubectl completes plugins through a
+      # kubectl_complete-<plugin> executable; the plugin is a cobra CLI.
+      (pkgs.writeShellScriptBin "kubectl_complete-view_secret" ''
+        exec ${lib.getExe' pkgs.kubectl-view-secret "kubectl-view_secret"} __complete "$@"
+      '')
     ];
 
     # Names follow ahmetb/kubectl-aliases: k + verb (g/d/rm/...) + resource
@@ -136,6 +151,8 @@ in
     systemd.user.services.kubeconfig-split = lib.mkIf (cfg.kubeconfigBundles != [ ]) {
       Unit = {
         Description = "Split kubeconfig bundles into one file per context";
+        # Requires: if decrypting failed, don't run (and don't clean up).
+        Requires = [ "sops-nix.service" ];
         After = [ "sops-nix.service" ];
       };
       Service = {

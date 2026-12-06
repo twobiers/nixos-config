@@ -11,7 +11,7 @@ _kubie() {
   if (( CURRENT == 3 )) && [[ ${words[2]} == ctx ]]; then
     local -a files contexts
     files=(~/.kube/config ~/.kube/*(N.))
-    files=(${files:#*/.*} ${files:#*/kubie.yaml})
+    files=(${files:#*/kubie.yaml}) # the glob already skips dotfiles
     contexts=(${(f)"$(KUBECONFIG=${(j.:.)files} kubectl config get-contexts -o name 2>/dev/null)"})
     _describe -t kubie-contexts 'kubernetes context' contexts
   else
@@ -49,7 +49,7 @@ __kctx_list() {
   emulate -L zsh
   local -a files
   files=(~/.kube/config ~/.kube/*(N.))
-  files=(${files:#*/.*} ${files:#*/kubie.yaml})
+  files=(${files:#*/kubie.yaml}) # the glob already skips dotfiles
   KUBECONFIG=${(j.:.)files} kubectl config get-contexts -o name 2>/dev/null
 }
 

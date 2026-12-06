@@ -3,6 +3,7 @@
 # (modules/home/desktop/audio), so they work on Ubuntu too.
 {
   config,
+  host,
   lib,
   pkgs,
   ...
@@ -67,6 +68,13 @@ in
       # vicinae itself is a user app (modules/home/desktop/apps.nix); this is its
       # input server for pasting, which needs a capability only root can grant.
       programs.vicinae.input-server.package = pkgs.vicinae;
+      # It can read every /dev/input device (all keystrokes). Upstream makes the
+      # wrapper executable for everyone; only the desktop user may run it here.
+      users.groups.vicinae-input.members = [ host.user ];
+      security.wrappers.vicinae-input-server = lib.mkIf config.programs.vicinae.input-server.enable {
+        group = lib.mkForce "vicinae-input";
+        permissions = lib.mkForce "u+rx,g+x";
+      };
     })
   ];
 }
