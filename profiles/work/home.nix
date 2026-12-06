@@ -16,6 +16,16 @@
 
   my.kubernetes.enable = lib.mkDefault true;
 
+  # niri monitor setup in the office (more setups: profiles/common/home.nix).
+  # TODO: placeholder until checked with `niri msg outputs`.
+  my.desktop.niri.setups.office = {
+    laptop = "left"; # TODO: or "right", of the widescreen
+    monitors."TODO make model serial 3" = {
+      mode = "3440x1440"; # TODO
+      scale = 1;
+    };
+  };
+
   # Company clusters: one encrypted bundle (all OIDC contexts), split into
   # ~/.kube/<context>.yaml per cluster at runtime, so no cluster names end up
   # in this repo.

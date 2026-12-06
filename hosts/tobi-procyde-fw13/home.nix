@@ -2,6 +2,13 @@
 { pkgs, ... }:
 {
   my = {
+    # The laptop screen in niri; the monitor setups (home, office;
+    # profiles/*/home.nix) are placed around it.
+    desktop.niri.panel = {
+      mode = "2256x1504"; # TODO: or 2880x1920 (then scale 2)
+      scale = 1.5;
+    };
+
     opencode.memoryMax = "16G";
 
     packages.extra = with pkgs; [

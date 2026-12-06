@@ -45,6 +45,115 @@ let
     "binds"
   ];
 
+  # Monitors. Each setup (my.desktop.niri.setups) has its own layout; on a
+  # laptop it is moved next to the panel (eDP-1, kept at 0,0) as the setup
+  # says. niri applies an `output` block whenever that monitor is connected,
+  # so all setups are in the config at once and need no switching (kanshi).
+
+  # Logical size of a mode ("3840x2160" or "3840x2160@60") at a scale; what
+  # positions are measured in.
+  logicalSize =
+    mode: scale:
+    let
+      wh = lib.splitString "x" (lib.head (lib.splitString "@" mode));
+      px = i: lib.toInt (lib.elemAt wh i);
+      logical = n: builtins.floor (n / scale + 0.5);
+    in
+    {
+      w = logical (px 0);
+      h = logical (px 1);
+    };
+
+  panel = if cfg.panel == null then null else logicalSize cfg.panel.mode cfg.panel.scale;
+
+  # Offset of a setup: its monitors' own positions start at 0,0.
+  setupOffset =
+    setup:
+    let
+      sizes = lib.mapAttrsToList (
+        _: m:
+        let
+          s = logicalSize m.mode m.scale;
+        in
+        {
+          right = m.position.x + s.w;
+          bottom = m.position.y + s.h;
+        }
+      ) setup.monitors;
+      w = lib.foldl' lib.max 0 (map (s: s.right) sizes);
+      h = lib.foldl' lib.max 0 (map (s: s.bottom) sizes);
+    in
+    if panel == null then
+      {
+        x = 0;
+        y = 0;
+      }
+    else
+      {
+        # The panel centered below/above the setup, or beside it with the
+        # bottom edges aligned.
+        below = {
+          x = panel.w / 2 - w / 2;
+          y = -h;
+        };
+        above = {
+          x = panel.w / 2 - w / 2;
+          y = panel.h;
+        };
+        left = {
+          x = panel.w;
+          y = panel.h - h;
+        };
+        right = {
+          x = -w;
+          y = panel.h - h;
+        };
+      }
+      .${setup.laptop};
+
+  setupOutputs = lib.concatMapAttrs (
+    _: setup:
+    let
+      offset = setupOffset setup;
+    in
+    lib.mapAttrs (_: m: {
+      inherit (m) mode scale;
+      position = {
+        x = m.position.x + offset.x;
+        y = m.position.y + offset.y;
+      };
+    }) setup.monitors
+  ) cfg.setups;
+
+  # my.desktop.niri.outputs as KDL `output` blocks.
+  outputsKdl = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (
+      name: o:
+      lib.concatStringsSep "\n" (
+        [ "output ${builtins.toJSON name} {" ]
+        ++ lib.optional (o.mode != null) "    mode ${builtins.toJSON o.mode}"
+        ++ lib.optional (o.scale != null) "    scale ${toString o.scale}"
+        ++ lib.optional (
+          o.position != null
+        ) "    position x=${toString o.position.x} y=${toString o.position.y}"
+        ++ [ "}" ]
+      )
+    ) cfg.outputs
+  );
+
+  position = lib.types.submodule {
+    options = {
+      x = lib.mkOption {
+        type = lib.types.int;
+        default = 0;
+      };
+      y = lib.mkOption {
+        type = lib.types.int;
+        default = 0;
+      };
+    };
+  };
+
   # Mod+1..9 focus a workspace, Mod+Ctrl+1..9 move the column there.
   workspaceBinds = lib.concatMapStringsSep "\n    " (
     n: "Mod+${n} { focus-workspace ${n}; }\n    Mod+Ctrl+${n} { move-column-to-workspace ${n}; }"
@@ -59,10 +168,132 @@ in
       default = "";
       description = "KDL appended before DMS's includes (for hosts).";
     };
+
+    setups = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            laptop = lib.mkOption {
+              type = lib.types.enum [
+                "below"
+                "above"
+                "left"
+                "right"
+              ];
+              default = "below";
+              description = ''
+                Where a laptop's screen sits next to this setup: centered
+                below or above it, or left or right of it with the bottom
+                edges aligned. Only matters on hosts with `panel` set.
+              '';
+            };
+            monitors = lib.mkOption {
+              type = lib.types.attrsOf (
+                lib.types.submodule {
+                  options = {
+                    mode = lib.mkOption {
+                      type = lib.types.str;
+                      example = "3840x2160@60";
+                      description = "Resolution (and refresh rate); needed to place the setup.";
+                    };
+                    scale = lib.mkOption {
+                      type = lib.types.number;
+                      default = 1;
+                    };
+                    position = lib.mkOption {
+                      type = position;
+                      default = { };
+                      description = "Top-left corner within the setup, in logical pixels (mode / scale).";
+                    };
+                  };
+                }
+              );
+              description = ''
+                Monitors by "make model serial" as `niri msg outputs` shows
+                them (stays the same on any port or dock).
+              '';
+            };
+          };
+        }
+      );
+      default = { };
+      description = "Monitor setups (desk, office, ...). Defined in the profiles.";
+    };
+
+    panel = lib.mkOption {
+      type = lib.types.nullOr (
+        lib.types.submodule {
+          options = {
+            mode = lib.mkOption {
+              type = lib.types.str;
+              example = "2256x1504";
+              description = "The panel's resolution.";
+            };
+            scale = lib.mkOption {
+              type = lib.types.number;
+              default = 1;
+            };
+          };
+        }
+      );
+      default = null;
+      description = "A laptop's own screen (eDP-1). Setups are placed around it.";
+    };
+
+    outputs = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            mode = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "3840x2160@60";
+              description = "Resolution and refresh rate; null: the monitor's preferred one.";
+            };
+            scale = lib.mkOption {
+              type = lib.types.nullOr lib.types.number;
+              default = null;
+              description = "Scale factor; null: niri guesses from the monitor's size.";
+            };
+            position = lib.mkOption {
+              type = lib.types.nullOr position;
+              default = null;
+              description = ''
+                Top-left corner in logical pixels (mode divided by scale);
+                may be negative. null: niri places it right of the others.
+              '';
+            };
+          };
+        }
+      );
+      default = { };
+      description = ''
+        The `output` blocks written to niri's config, from `setups` and
+        `panel`. Set directly only for monitors outside any setup; by
+        connector (eDP-1) or by "make model serial".
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
     my.desktop.dms.enable = lib.mkDefault true;
+
+    # The laptop panel at 0,0 and leftmost: niri places monitors without a
+    # position to the right of the rightmost one (top edges aligned), the
+    # panel first only when it has one.
+    my.desktop.niri.outputs = lib.mkMerge [
+      setupOutputs
+      (lib.mkIf (host.formFactor == "laptop") {
+        "eDP-1" = {
+          position = lib.mkDefault {
+            x = 0;
+            y = 0;
+          };
+          mode = lib.mkIf (cfg.panel != null) cfg.panel.mode;
+          scale = lib.mkIf (cfg.panel != null) cfg.panel.scale;
+        };
+      })
+    ];
 
     xdg.configFile."niri/config.kdl".text = ''
       // Managed by Home Manager (modules/home/desktop/niri.nix): edit it there.
@@ -263,6 +494,8 @@ in
           Mod+Shift+E { quit; }
           Mod+Shift+P { power-off-monitors; }
       }
+
+      ${outputsKdl}
 
       ${cfg.extraConfig}
 
