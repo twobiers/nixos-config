@@ -4,6 +4,53 @@
   my = {
     shell.enable = true;
     git.enable = true;
+
+    desktop.audio = {
+      devices = {
+        # Realtek ALC285 (card alsa_card.pci-0000_c1_00.6).
+        internal-mic = {
+          input = "alsa_input.pci-0000_c1_00.6.*";
+          noiseSuppression = {
+            enable = true;
+            description = "Noise Suppressed Internal Mic";
+          };
+        };
+        c920.noiseSuppression.enable = true;
+      };
+
+      # Docked: Jabra, else the FiiO; mic: Jabra, else webcam, else built-in.
+      priority = {
+        outputs = [
+          "jabra"
+          "fiio-k5-pro"
+        ];
+        inputs = [
+          "jabra"
+          "c920"
+          "internal-mic"
+        ];
+      };
+
+      # The HDMI outputs of the dock and an unused USB sound card.
+      hiddenNodes = [
+        "alsa_input.usb-C-Media_Electronics_Inc._USB_Audio_Device-00.mono-fallback"
+        "alsa_output.pci-0000_c1_00.1.HiFi__HDMI1__sink"
+        "alsa_output.pci-0000_c1_00.1.HiFi__HDMI2__sink"
+        "alsa_output.pci-0000_c1_00.1.HiFi__HDMI3__sink"
+        "alsa_output.pci-0000_c1_00.1.HiFi__HDMI4__sink"
+      ];
+
+      # The auto-picked profile (Headset, Mic1, Speaker) records from the
+      # headset jack, so the internal mic captures silence. Use Mic2.
+      wireplumber.extraConfig."99-internal-mic-profile" = {
+        "monitor.alsa.rules" = [
+          {
+            matches = [ { "device.name" = "alsa_card.pci-0000_c1_00.6"; } ];
+            actions.update-props."device.profile" = "HiFi (Mic1, Mic2, Speaker)";
+          }
+        ];
+      };
+    };
   };
 
   home.stateVersion = "26.05"; # Set once at install time; do not bump.
