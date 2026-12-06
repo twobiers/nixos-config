@@ -142,6 +142,28 @@ in
         switch-windows-backward = [ "<Shift><Alt>Tab" ];
         switch-input-source = mkEmptyArray type.string;
         switch-input-source-backward = mkEmptyArray type.string;
+        # Workspaces on Super only, as in niri: Ctrl+Alt(+Shift)+arrows move
+        # panes in kitty (kitty/default.nix).
+        switch-to-workspace-left = [
+          "<Super>Page_Up"
+          "<Super><Alt>Left"
+        ];
+        switch-to-workspace-right = [
+          "<Super>Page_Down"
+          "<Super><Alt>Right"
+        ];
+        switch-to-workspace-up = mkEmptyArray type.string;
+        switch-to-workspace-down = mkEmptyArray type.string;
+        move-to-workspace-left = [
+          "<Super><Shift>Page_Up"
+          "<Super><Shift><Alt>Left"
+        ];
+        move-to-workspace-right = [
+          "<Super><Shift>Page_Down"
+          "<Super><Shift><Alt>Right"
+        ];
+        move-to-workspace-up = mkEmptyArray type.string;
+        move-to-workspace-down = mkEmptyArray type.string;
       };
       "org/gnome/shell/window-switcher".current-workspace-only = true;
       "org/gnome/shell/keybindings".show-screenshot-ui = [ "<Shift><Super>s" ];
