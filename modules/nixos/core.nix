@@ -41,6 +41,17 @@
   time.timeZone = lib.mkDefault "Europe/Berlin";
   i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
 
+  # German keyboard on the console, in GDM and as the X11 default. Inside the
+  # GNOME session the user's input-sources (gnome.nix) apply.
+  console.keyMap = lib.mkDefault "de-latin1-nodeadkeys";
+  services.xserver.xkb = {
+    layout = lib.mkDefault "de";
+    variant = lib.mkDefault "nodeadkeys";
+  };
+
+  # Run unpatched dynamic binaries (downloaded tools, language servers, ...).
+  programs.nix-ld.enable = lib.mkDefault true;
+
   networking.networkmanager.enable = lib.mkDefault true;
 
   programs.zsh.enable = true;

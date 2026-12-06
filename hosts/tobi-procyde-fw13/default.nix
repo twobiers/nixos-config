@@ -5,11 +5,52 @@
 # a `my.*` module, switched on by the work + laptop profiles. Company data
 # (internal hosts, clusters) is never written here in plain text: this repo is
 # public, so it comes from sops (secrets/hosts/tobi-procyde-fw13.yaml).
-{ ... }:
+{ pkgs, ... }:
 {
   imports = [ ./hardware.nix ];
 
   networking.hostName = "tobi-procyde-fw13";
+
+  my = {
+    hardware = {
+      framework13.enable = true;
+      fingerprint.enable = true;
+      tpm2.enable = true;
+      yubikey.enable = true;
+    };
+    firefox.enable = true;
+    protonvpn.enable = true;
+    virtualisation = {
+      podman.enable = true;
+      docker.enable = true;
+      libvirt.enable = true;
+    };
+  };
+
+  boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
+
+  # Docking station: libinput ignores its keyboard (any Cherry, vendor 046a)
+  # and mouse (HP 128 Laser, 0461:594a). Must be set on the input device
+  # itself; ENV on the USB parent does not propagate.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="input", ATTRS{idVendor}=="046a", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+    ACTION=="add", SUBSYSTEM=="input", ATTRS{idVendor}=="0461", ATTRS{idProduct}=="594a", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+  '';
+
+  networking = {
+    enableIPv6 = false;
+    networkmanager.wifi.powersave = false;
+    firewall.logRefusedConnections = true;
+  };
+
+  environment.systemPackages = with pkgs; [
+    gjs
+    mesa
+    vulkan-validation-layers
+  ];
+
+  # Remember the sudo password for 60 minutes instead of 5.
+  security.sudo.extraConfig = "Defaults timestamp_timeout=60";
 
   system.stateVersion = "26.05"; # Set once at install time; do not bump.
 }

@@ -1,6 +1,12 @@
-# Graphical system: display manager, desktop, audio. Enabled by the
-# desktop/laptop profiles.
-{ config, lib, ... }:
+# Graphical system: GNOME on GDM, PipeWire, printing. Enabled by the
+# desktop/laptop profiles. Per-device audio tweaks are user-level drop-ins
+# (modules/home/desktop/audio), so they work on Ubuntu too.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.desktop;
 in
@@ -11,11 +17,49 @@ in
     services = {
       displayManager.gdm.enable = true;
       desktopManager.gnome.enable = true;
+
+      # Trim GNOME: no games, no software center, no online accounts.
+      gnome = {
+        games.enable = false;
+        gnome-software.enable = false;
+        gnome-online-accounts.enable = lib.mkForce false;
+      };
+
+      pulseaudio.enable = false;
       pipewire = {
         enable = true;
+        alsa.enable = true;
+        alsa.support32Bit = true;
         pulse.enable = true;
       };
+
+      printing.enable = true;
     };
     security.rtkit.enable = true;
+
+    environment.gnome.excludePackages = with pkgs; [
+      decibels
+      epiphany
+      gnome-maps
+      gnome-music
+      gnome-tour
+      gnome-weather
+      showtime
+      simple-scan
+      yelp
+    ];
+
+    hardware.graphics = {
+      enable = true;
+      enable32Bit = true;
+    };
+
+    xdg.portal.enable = true;
+    # Export $XDG_CACHE_HOME etc. explicitly: some apps only follow the XDG
+    # base dir spec when the variables are actually set.
+    xdg.directories.enable = true;
+
+    # Native Wayland for Electron/Chromium apps.
+    environment.sessionVariables.NIXOS_OZONE_WL = "1";
   };
 }
