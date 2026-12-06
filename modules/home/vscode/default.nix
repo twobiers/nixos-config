@@ -171,6 +171,20 @@ in
       run ${lib.getExe vscode-sync} || warnEcho "vscode-sync failed"
     '';
 
+    # Keyring: VS Code picks its secret store from XDG_CURRENT_DESKTOP and
+    # doesn't know niri, so it finds none and complains. Point it at the
+    # Secret Service (gnome-keyring). argv.json is JSONC that VS Code also
+    # writes to (crash-reporter-id), so the key is only added if missing.
+    home.activation.vscodeArgv = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      argv="$HOME/.vscode/argv.json"
+      if [ ! -s "$argv" ]; then
+        run mkdir -p "$HOME/.vscode"
+        run sh -c 'printf "{\n\t\"password-store\": \"gnome-libsecret\"\n}\n" > "$1"' _ "$argv"
+      elif ! grep -q '"password-store"' "$argv"; then
+        run ${lib.getExe pkgs.gnused} -i '0,/^{/s//{\n\t"password-store": "gnome-libsecret",/' "$argv"
+      fi
+    '';
+
     # Needs the network; a failure here must not abort the switch. Only in a
     # user session: on NixOS, Home Manager also activates at boot, before
     # login and possibly before the network is up.
