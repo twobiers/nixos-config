@@ -50,6 +50,28 @@ apt:
       echo "All ${#want[@]} apt packages are installed."
     fi
 
+# Ubuntu only (NixOS sets them in modules/nixos/core.nix). Restarting the
+# daemon aborts running builds.
+# Let the system Nix daemon use the flake's binary caches
+nix-caches:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    get() { nix eval --raw -f flake.nix "nixConfig.$1" --apply 'builtins.concatStringsSep " "'; }
+    block=$(printf '%s\n' \
+      '# BEGIN nixos-config caches (just nix-caches)' \
+      "extra-substituters = $(get extra-substituters)" \
+      "extra-trusted-public-keys = $(get extra-trusted-public-keys)" \
+      '# END nixos-config caches')
+    conf=/etc/nix/nix.conf
+    new=$(sed '/^# BEGIN nixos-config caches/,/^# END nixos-config caches/d' "$conf"; echo "$block")
+    if [[ "$new" == "$(cat "$conf")" ]]; then
+      echo "$conf is up to date."
+    else
+      echo "$new" | sudo tee "$conf" >/dev/null
+      sudo systemctl restart nix-daemon
+      echo "Updated $conf and restarted nix-daemon."
+    fi
+
 # Edit a secrets file, e.g. `just secrets personal`
 secrets name:
     sops secrets/{{name}}.yaml

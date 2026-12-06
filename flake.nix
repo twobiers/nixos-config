@@ -48,8 +48,8 @@
   };
 
   # Used only when the user is trusted (NixOS hosts set it system-wide in
-  # modules/nixos/core.nix). Ubuntu: add both to /etc/nix/nix.conf as
-  # extra-substituters / extra-trusted-public-keys, or vicinae builds locally.
+  # modules/nixos/core.nix). Ubuntu: `just nix-caches` adds them to
+  # /etc/nix/nix.conf, or vicinae builds locally.
   nixConfig = {
     extra-substituters = [ "https://vicinae.cachix.org" ];
     extra-trusted-public-keys = [

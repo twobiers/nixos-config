@@ -66,22 +66,34 @@ let
 
   panel = if cfg.panel == null then null else logicalSize cfg.panel.mode cfg.panel.scale;
 
-  # Offset of a setup: its monitors' own positions start at 0,0.
+  # Offset of a setup: its monitors' own positions start at 0,0. The panel is
+  # placed against the box of `laptopAnchor`, or of the whole setup.
   setupOffset =
     setup:
     let
-      sizes = lib.mapAttrsToList (
-        _: m:
+      boxOf =
+        m:
         let
           s = logicalSize m.mode m.scale;
         in
         {
+          left = m.position.x;
+          top = m.position.y;
           right = m.position.x + s.w;
           bottom = m.position.y + s.h;
-        }
-      ) setup.monitors;
-      w = lib.foldl' lib.max 0 (map (s: s.right) sizes);
-      h = lib.foldl' lib.max 0 (map (s: s.bottom) sizes);
+        };
+      boxes = lib.mapAttrsToList (_: boxOf) setup.monitors;
+      box =
+        if setup.laptopAnchor != null then
+          boxOf setup.monitors.${setup.laptopAnchor}
+        else
+          {
+            left = 0;
+            top = 0;
+            right = lib.foldl' lib.max 0 (map (b: b.right) boxes);
+            bottom = lib.foldl' lib.max 0 (map (b: b.bottom) boxes);
+          };
+      centerX = panel.w / 2 - (box.left + box.right) / 2;
     in
     if panel == null then
       {
@@ -90,23 +102,23 @@ let
       }
     else
       {
-        # The panel centered below/above the setup, or beside it with the
+        # The panel centered below/above the box, or beside it with the
         # bottom edges aligned.
         below = {
-          x = panel.w / 2 - w / 2;
-          y = -h;
+          x = centerX;
+          y = -box.bottom;
         };
         above = {
-          x = panel.w / 2 - w / 2;
-          y = panel.h;
+          x = centerX;
+          y = panel.h - box.top;
         };
         left = {
-          x = panel.w;
-          y = panel.h - h;
+          x = panel.w - box.left;
+          y = panel.h - box.bottom;
         };
         right = {
-          x = -w;
-          y = panel.h - h;
+          x = -box.right;
+          y = panel.h - box.bottom;
         };
       }
       .${setup.laptop};
@@ -185,6 +197,14 @@ in
                 Where a laptop's screen sits next to this setup: centered
                 below or above it, or left or right of it with the bottom
                 edges aligned. Only matters on hosts with `panel` set.
+              '';
+            };
+            laptopAnchor = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = ''
+                The monitor (a key of `monitors`) the laptop's screen is
+                placed against; null: the whole setup.
               '';
             };
             monitors = lib.mkOption {

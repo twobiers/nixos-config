@@ -22,20 +22,23 @@
 
   # niri monitor setups (modules/home/desktop/niri.nix): all of them on every
   # host, each applies whenever its monitors are connected.
-  # TODO: IDs are placeholders until checked with `niri msg outputs`.
   my.desktop.niri.setups.home = {
     # The desk at home: tobi-ubuntu, and tobi-procyde-fw13 docked (lid open,
-    # below the monitors).
+    # centered below the BenQ).
     laptop = "below";
+    laptopAnchor = "PNP(BNQ) BenQ PD2700U ETN4P00736SL0";
     monitors = {
-      "TODO make model serial" = {
+      # Names as `niri msg outputs` reports them (BenQ isn't in the PNP
+      # database, so niri shows its make as "PNP(BNQ)"; the LG has no serial
+      # string, so its numeric serial is used).
+      "PNP(BNQ) BenQ PD2700U ETN4P00736SL0" = {
         mode = "3840x2160";
         scale = 2;
       };
-      "TODO make model serial 2" = {
+      "LG Electronics LG HDR 4K 0x000282C4" = {
         mode = "3840x2160";
         scale = 2;
-        position.x = 1920; # right of the first (1920 logical wide)
+        position.x = 1920; # right of the BenQ (1920 logical wide)
       };
     };
   };
