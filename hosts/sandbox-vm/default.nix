@@ -1,6 +1,6 @@
 # NixOS host. Copy this directory as the starting point for a real machine and
 # replace hardware.nix with the one `nixos-generate-config` writes.
-{ ... }:
+{ host, ... }:
 {
   imports = [ ./hardware.nix ];
 
@@ -8,7 +8,7 @@
 
   # Convenience for the VM only. Real hosts: set a hashed password via sops
   # (users.users.<name>.hashedPasswordFile) or `passwd` after install.
-  users.users.tobi.initialPassword = "changeme";
+  users.users.${host.user}.initialPassword = "changeme";
 
   virtualisation.vmVariant.virtualisation = {
     memorySize = 4096;

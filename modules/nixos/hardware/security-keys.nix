@@ -12,7 +12,24 @@ let
 in
 {
   options.my.hardware = {
-    yubikey.enable = lib.mkEnableOption "YubiKey: U2F for login and sudo, plus tooling";
+    yubikey = {
+      enable = lib.mkEnableOption "YubiKey: U2F as an alternative to the password, plus tooling";
+      u2fServices = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [
+          "login"
+          "sudo"
+          "polkit-1"
+        ]
+        ++ lib.optional config.services.displayManager.gdm.enable "gdm-password"; # login + lock screen
+        defaultText = lib.literalMD "login, sudo, polkit-1, and gdm-password with GDM";
+        description = ''
+          PAM services where a key touch can replace the password. Not global:
+          `security.pam.u2f.enable` would make it sufficient for every service
+          (sshd, su, passwd, run0, ...).
+        '';
+      };
+    };
     tpm2.enable = lib.mkEnableOption "TPM2: PKCS#11, tools, `tss` group";
     fingerprint.enable = lib.mkEnableOption "the fingerprint reader (fprintd), not used for sudo";
   };
@@ -23,14 +40,10 @@ in
       services.udev.packages = [ pkgs.yubikey-personalization ];
 
       # Keys are registered in ~/.config/Yubico/u2f_keys (pamu2fcfg).
-      security.pam.u2f = {
-        enable = true;
-        settings.cue = true;
-      };
-      security.pam.services = {
-        login.u2fAuth = true;
-        sudo.u2fAuth = true;
-      };
+      security.pam.u2f.settings.cue = true;
+      security.pam.services = lib.genAttrs cfg.yubikey.u2fServices (_: {
+        u2f.enable = true;
+      });
 
       environment.systemPackages = with pkgs; [
         pam_u2f

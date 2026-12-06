@@ -59,7 +59,11 @@
 
   networking.networkmanager.enable = lib.mkDefault true;
 
-  programs.zsh.enable = true;
+  programs.zsh = {
+    enable = true;
+    # Home Manager's zsh config runs compinit; don't do it twice.
+    enableGlobalCompInit = false;
+  };
 
   users.users.${host.user} = {
     isNormalUser = true;

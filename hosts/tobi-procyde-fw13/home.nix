@@ -2,9 +2,6 @@
 { pkgs, ... }:
 {
   my = {
-    shell.enable = true;
-    git.enable = true;
-
     opencode.memoryMax = "16G";
 
     packages.extra = with pkgs; [
@@ -72,11 +69,19 @@
 
       # The auto-picked profile (Headset, Mic1, Speaker) records from the
       # headset jack, so the internal mic captures silence. Use Mic2.
+      # device.profile only applies while WirePlumber has no saved profile for
+      # the card; the priority rule also wins when it picks one later.
       wireplumber.extraConfig."99-internal-mic-profile" = {
         "monitor.alsa.rules" = [
           {
             matches = [ { "device.name" = "alsa_card.pci-0000_c1_00.6"; } ];
             actions.update-props."device.profile" = "HiFi (Mic1, Mic2, Speaker)";
+          }
+        ];
+        "device.profile.priority.rules" = [
+          {
+            matches = [ { "device.name" = "alsa_card.pci-0000_c1_00.6"; } ];
+            actions.update-props.priorities = [ "HiFi (Mic1, Mic2, Speaker)" ];
           }
         ];
       };

@@ -46,7 +46,7 @@ in
         fzf
         gh
         jq
-        starship # binary only for now; config moves with the shell module
+        starship
         yq-go
         zoxide
       ])

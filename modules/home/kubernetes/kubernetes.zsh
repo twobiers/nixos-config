@@ -152,9 +152,12 @@ kf() {
   key=$(kubectl get cm "$cm" -n "$ns" "${ctx_args[@]}" -o json | jq -r '.data | keys[]' | fzf --prompt="key> ")
   [ -n "$key" ] || return
 
-  local tmpfile="/tmp/${cm}-${key}"
+  local tmpdir
+  tmpdir=$(mktemp -d) || return
+  local tmpfile="$tmpdir/${cm}-${key}"
   kubectl get cm "$cm" -n "$ns" "${ctx_args[@]}" -o json | jq -r --arg k "$key" '.data[$k]' > "$tmpfile"
   ${=EDITOR} "$tmpfile"
+  rm -rf "$tmpdir"
 }
 
 __completion_kf() {

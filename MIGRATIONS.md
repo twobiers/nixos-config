@@ -120,6 +120,16 @@ Nothing readable in this repo names company infrastructure; keep it that way
 - sshd still runs (it creates the host key for sops) but port 22 is closed.
 - vicinae's input server (reads all keyboard input) is only executable by the
   `vicinae-input` group, which holds only the desktop user.
+- DNS: dnsmasq now forwards to the servers NetworkManager gets (DHCP, VPN)
+  instead of fixed 1.1.1.1/9.9.9.9, so internal names behind a VPN resolve.
+  Fixed fallbacks: `my.hostenv.fallbackServers`.
+- YubiKey (U2F) replaces the password only for login, GDM/lock screen, sudo
+  and polkit; before, it worked for every PAM service (su, sshd, ...).
+- Proton VPN: reverse-path filter `loose` instead of off. If WireGuard
+  connections break, set `networking.firewall.checkReversePath = false`.
+- Nextcloud no longer starts on the work laptop (personal context only;
+  `my.desktop.apps.nextcloud.enable` to turn it back on).
+- `/etc/zshrc` no longer runs compinit; Home Manager's zsh config does.
 - The `~/.kube/oidc@<cluster>.yaml` files keep their names, but are now
   regular files written by the `kubeconfig-split` user service after sops-nix
   (instead of Home Manager links copied by an activation script). A cluster
@@ -131,6 +141,10 @@ Nothing readable in this repo names company infrastructure; keep it that way
 
 ### To check on the laptop (phase 6)
 
+- `resolvectl`/`dig` an internal name with and without VPN; `cat
+  /etc/dnsmasq-resolv.conf` should list the network's DNS servers.
+- `sudo -k; sudo true` and the lock screen with the YubiKey; `su` asks for
+  the password only.
 - `wpctl status` / `pw-dump`: set `noiseSuppression.target` for `c920` and
   `internal-mic` (`hosts/tobi-procyde-fw13/home.nix`) to their exact mic node
   names; until then every switch warns, and the filtered sources record from

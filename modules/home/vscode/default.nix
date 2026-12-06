@@ -161,16 +161,26 @@ in
     home.packages = [
       vscode-sync
       vscode-extensions-sync
+      # settings.json uses these for Nix (nix-ide).
+      pkgs.nixd
+      pkgs.nixfmt
     ]
     ++ lib.optional (cfg.package != null) cfg.package;
 
     home.activation.vscodeSync = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${lib.getExe vscode-sync}
+      run ${lib.getExe vscode-sync} || warnEcho "vscode-sync failed"
     '';
 
-    # Needs the network; a failure here must not abort the switch.
+    # Needs the network; a failure here must not abort the switch. Only in a
+    # user session: on NixOS, Home Manager also activates at boot, before
+    # login and possibly before the network is up.
     home.activation.vscodeExtensions = lib.hm.dag.entryAfter [ "vscodeSync" ] ''
-      run ${lib.getExe vscode-extensions-sync} || warnEcho "vscode-extensions-sync failed"
+      case "$(${config.systemd.user.systemctlPath} --user is-system-running 2>/dev/null || true)" in
+        running | degraded)
+          run ${lib.getExe vscode-extensions-sync} || warnEcho "vscode-extensions-sync failed"
+          ;;
+        *) verboseEcho "vscode-extensions-sync: no user session, skipped" ;;
+      esac
     '';
   };
 }

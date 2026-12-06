@@ -49,6 +49,8 @@
     };
   };
 
+  # Pinned on purpose; when nixpkgs drops this series, evaluation fails and
+  # it's time to pick the next one deliberately.
   boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
 
   # Docking station: libinput ignores its keyboard (any Cherry, vendor 046a)
@@ -65,9 +67,9 @@
     firewall.logRefusedConnections = true;
   };
 
+  # (Mesa itself comes with hardware.graphics.)
   environment.systemPackages = with pkgs; [
     gjs
-    mesa
     vulkan-validation-layers
   ];
 

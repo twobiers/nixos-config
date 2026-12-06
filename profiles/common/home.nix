@@ -1,6 +1,8 @@
 # Personal data that applies on every machine, whatever its context.
 { lib, ... }:
 {
+  my.shell.enable = lib.mkDefault true;
+  my.git.enable = lib.mkDefault true;
   my.nano.enable = lib.mkDefault true;
   my.ssh.enable = lib.mkDefault true;
   my.micro.enable = lib.mkDefault true;

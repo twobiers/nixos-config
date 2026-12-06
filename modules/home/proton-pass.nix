@@ -41,10 +41,10 @@ in
         StartLimitIntervalSec = 0;
       };
       Service = {
-        ExecStartPre = "-rm -f ${socket}";
+        ExecStartPre = "-${lib.getExe' pkgs.coreutils "rm"} -f ${socket}";
         ExecStart = "${lib.getExe' pkgs.proton-pass-cli "pass-cli"} ssh-agent start --socket-path ${socket} --vault-name ${cfg.sshAgent.vault}";
         # Let GUI apps started later in the session find the agent too.
-        ExecStartPost = "systemctl --user set-environment SSH_AUTH_SOCK=${socket}";
+        ExecStartPost = "${config.systemd.user.systemctlPath} --user set-environment SSH_AUTH_SOCK=${socket}";
         Restart = "always";
         RestartSec = 5;
       };

@@ -19,6 +19,8 @@ in
     # rejects LE scan commands (EBUSY), breaking HID reconnection.
     boot.kernelParams = [ "mt7925e.disable_aspm=1" ];
 
+    # Split-lock detection throttles any process doing split locks (some
+    # games, emulators, VMs) by sleeping it; report only, don't throttle.
     boot.kernel.sysctl."kernel.split_lock_mitigate" = 0;
 
     # The Bluetooth controller's USB interface (0e8d:0717) autosuspends after

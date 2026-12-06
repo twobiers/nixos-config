@@ -1,4 +1,5 @@
-# Switchable hosts entries without rebuilding, through a local dnsmasq.
+# Switchable hosts entries without rebuilding, through a local dnsmasq that
+# also becomes the system resolver.
 #
 # Environments that share domain names (the same names on different racks)
 # can't coexist in /etc/hosts. Their entries live in a dnsmasq addn-hosts
@@ -33,7 +34,7 @@ let
     }
 
     reload() {
-      sudo systemctl kill -s HUP dnsmasq.service
+      sudo systemctl reload dnsmasq.service
     }
 
     names() {
@@ -138,6 +139,19 @@ in
       description = "Runtime path of the environments file (`[name]` sections), readable by the user.";
     };
 
+    fallbackServers = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [
+        "1.1.1.1"
+        "9.9.9.9"
+      ];
+      description = ''
+        Upstream DNS servers used in addition to the ones NetworkManager
+        learns (DHCP, VPN), which reach dnsmasq through resolvconf.
+      '';
+    };
+
     staticHostsFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -156,29 +170,19 @@ in
         # Loopback only: 0.0.0.0:53 would collide with libvirt's dnsmasq.
         listen-address = [ "127.0.0.1" ];
         bind-interfaces = true;
-        # Re-read on SIGHUP, which `hostenv` sends after swapping the file.
+        # Re-read on reload (SIGHUP), which `hostenv` does after swapping the file.
         addn-hosts = [ envHostsFile ] ++ lib.optional (cfg.staticHostsFile != null) cfg.staticHostsFile;
-        # NetworkManager runs with dns = "none", so nothing feeds dnsmasq
-        # upstream servers; set them here.
-        server = [
-          "1.1.1.1"
-          "1.0.0.1"
-          "9.9.9.9"
-        ];
+        # Upstreams: NetworkManager's (DHCP, VPN) arrive through resolvconf in
+        # /etc/dnsmasq-resolv.conf (resolveLocalQueries sets that up), while
+        # resolv.conf points at this dnsmasq.
+        server = cfg.fallbackServers;
       };
     };
 
-    # "dnsmasq" would make NetworkManager spawn its own instance that fights
-    # this one over 127.0.0.1:53; "none" leaves resolv.conf (pointing here,
-    # via resolveLocalQueries) alone.
-    networking.networkmanager.dns = lib.mkDefault "none";
-
     systemd.services.dnsmasq.serviceConfig.RestartSec = lib.mkDefault "3s";
 
-    systemd.tmpfiles.rules = [
-      "d /var/lib/dnsmasq 0755 dnsmasq dnsmasq -"
-      "f ${envHostsFile} 0644 root root -"
-    ];
+    # The dnsmasq service creates /var/lib/dnsmasq and chowns it to dnsmasq.
+    systemd.tmpfiles.rules = [ "f ${envHostsFile} 0644 dnsmasq dnsmasq -" ];
 
     environment.systemPackages = [ hostenv ];
   };

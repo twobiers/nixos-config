@@ -10,13 +10,18 @@
     vicinae = inputs.vicinae.packages.${final.stdenv.hostPlatform.system}.default;
 
     # The desktop file says StartupWMClass=Element but the window's class is
-    # "element", so GNOME shows a generic icon for the running app.
-    element-desktop = prev.element-desktop.overrideAttrs (old: {
-      postFixup = (old.postFixup or "") + ''
-        substituteInPlace $out/share/applications/element-desktop.desktop \
+    # "element", so GNOME shows a generic icon for the running app. Only the
+    # desktop file is replaced, so Element itself still comes from the cache.
+    element-desktop = final.symlinkJoin {
+      inherit (prev.element-desktop) name meta passthru;
+      paths = [ prev.element-desktop ];
+      postBuild = ''
+        f=share/applications/element-desktop.desktop
+        rm $out/$f
+        substitute ${prev.element-desktop}/$f $out/$f \
           --replace-fail "StartupWMClass=Element" "StartupWMClass=element"
       '';
-    });
+    };
   };
 
   # Newer versions when stable is too old: pkgs.unstable.<name>.

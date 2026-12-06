@@ -1,13 +1,15 @@
 # nixconfig
 
-NixOS + Home Manager + sops-nix, as one flake. Right now it manages the user
-environment on Ubuntu with standalone Home Manager. NixOS hosts can be added
-later with the same modules.
+NixOS + Home Manager + sops-nix, as one flake. It manages Ubuntu machines
+with standalone Home Manager and NixOS machines (Home Manager as a NixOS
+module), from the same modules. Machines being moved here, and leftovers to
+clean up afterwards, are tracked in `MIGRATIONS.md`.
 
 ## Layout
 
 ```
-flake.nix            inputs (nixos-26.11, home-manager, sops-nix) and outputs
+flake.nix            inputs (nixos-26.11, nixos-unstable, home-manager, sops-nix,
+                     vicinae, a few non-flake sources) and outputs
 hosts/default.nix    host registry: system, user, context, form factor, nixos?
 hosts/<name>/        per-host config: home.nix (+ default.nix, hardware.nix on NixOS)
 profiles/<name>/     bundles mixed into hosts: personal | work, desktop | laptop | headless
@@ -15,7 +17,9 @@ modules/home/        reusable Home Manager modules, each behind a `my.<feature>`
 modules/nixos/       reusable NixOS modules
 lib/                 turns the registry into homeConfigurations / nixosConfigurations
 overlays/ pkgs/      own packages, overrides, `pkgs.unstable.*`
-secrets/             sops-encrypted files; recipients in .sops.yaml
+secrets/             sops-encrypted: common.yaml (all), personal|work.yaml (by
+                     context), hosts/<name>.yaml (system), work/ (whole files);
+                     recipients in .sops.yaml
 ```
 
 A host gets its modules from three layers. Later layers win:
@@ -28,11 +32,18 @@ A host gets its modules from three layers. Later layers win:
 
 ```sh
 nix develop            # or: direnv allow
-just switch            # = nh home switch . -- -b hm-backup
+just switch            # = nh home switch . -b hm-backup
 ```
 
 `nh` picks `homeConfigurations."$USER@$(hostname)"`. Files that already exist
 and would be overwritten are moved to `*.hm-backup` instead.
+
+On NixOS, `just switch` runs `nh os switch .` (`nixosConfigurations."$(hostname)"`).
+Moving an existing machine over: see the cut-over steps in `MIGRATIONS.md`.
+
+This repo is public: anything naming internal infrastructure goes into
+`secrets/`, and since sops doesn't encrypt key names or the paths in Nix,
+those stay neutral too.
 
 ## Migrating off chezmoi gradually
 
@@ -40,7 +51,7 @@ Nix is the default; chezmoi only keeps what has not moved yet. Already moved:
 git (+ helper commands), ssh, zsh (+ starship, fzf, zoxide, direnv), kitty,
 micro, ripgrep, mise (+ global runtimes), pass-cli + SSH agent, devenv, GNOME prefs (dconf), PipeWire/WirePlumber
 tweaks, easyeffects, VS Code settings baseline (merged by `vscode-sync`
-on switch) + extensions (`vscode-extensions-sync`), opencode (config rendered by sops), agent skills (`~/.agents/skills`), sqlite/testcontainers settings, keyhint config, fonts,
+on switch) + extensions (`vscode-extensions-sync`), opencode (config rendered by sops), agent skills (`~/.agents/skills`), sqlite/testcontainers settings, fonts,
 nano, the CLI tools that used to be chezmoi externals.
 
 To move the next tool:
@@ -50,9 +61,10 @@ To move the next tool:
 2. Delete it from the chezmoi repo (`git rm` in `chezmoi cd`), and check
    `.chezmoiremove.tmpl` / `.chezmoiignore` for entries that point at it
 
-GUI apps from nixpkgs on Ubuntu need the host's GPU drivers. See
-`targets.genericLinux.gpu` in the Home Manager manual before enabling
-`my.desktop` here.
+GUI apps from nixpkgs on Ubuntu use the host's GPU drivers through Home
+Manager's `targets.genericLinux.gpu` (on by default there). It needs a
+one-time root step after the first switch, and again when the driver changes:
+`sudo $(command -v non-nixos-gpu-setup)`.
 
 ## Ubuntu system packages
 

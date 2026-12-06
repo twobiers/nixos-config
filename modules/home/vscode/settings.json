@@ -68,7 +68,7 @@
 
   // Nix
   "[nix]": {
-    "editor.defaultFormatter": "NixOS.nixfmt"
+    "editor.defaultFormatter": "jnoortheen.nix-ide"
   },
   "nix.enableLanguageServer": true,
   "nix.serverPath": "nixd",
@@ -81,7 +81,6 @@
       }
     }
   },
-  "NixOS.nixfmt/bin": "nixfmt",
 
   // Python
   "[python]": {

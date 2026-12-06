@@ -12,7 +12,7 @@
   };
 
   # SSH keys (and git signing) come from 1Password's agent.
-  home.sessionVariables.SSH_AUTH_SOCK = "$HOME/.1password/agent.sock";
+  home.sessionVariables.SSH_AUTH_SOCK = lib.mkDefault "$HOME/.1password/agent.sock";
 
   my.kubernetes.enable = lib.mkDefault true;
 
@@ -28,14 +28,15 @@
     format = "binary";
     path = "${config.xdg.dataHome}/backgrounds/work.png";
   };
-  dconf.settings."org/gnome/desktop/background" =
+  dconf.settings."org/gnome/desktop/background" = lib.mkIf config.my.desktop.gnome.enable (
     let
       uri = "file://${config.sops.secrets.wallpaper.path}";
     in
     {
       picture-uri = uri;
       picture-uri-dark = uri;
-    };
+    }
+  );
 
   # WorkAdventure as a Brave app window. URL and window class are secret.
   sops.secrets."workadventure/url" = { };
@@ -80,8 +81,6 @@
     difftastic
     glab
     mcp-nixos
-    nixd
-    nixfmt
   ];
 
   # Password logins for some work hosts: ssh/scp wrappers (zsh) hand the

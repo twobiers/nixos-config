@@ -7,6 +7,9 @@ keybindings.json: local bindings are kept and the baseline's are appended
 after them; later entries win in VS Code, so the baseline still takes
 precedence where both bind the same key.
 
+Backups: before a change the live file is copied to <name>.bak-<time>; the
+newest few are kept. Comments in the live file don't survive a rewrite.
+
 Removal: the last applied baseline is kept in STATE_DIR. A setting or
 keybinding that was in it but is no longer in the baseline is removed from
 the live file, unless it was changed locally since (then it is yours).
@@ -16,7 +19,6 @@ Usage: vscode-sync BASELINE_DIR TARGET_DIR STATE_DIR [--dry-run]
 """
 
 import json
-import re
 import shutil
 import sys
 import time
@@ -56,7 +58,37 @@ def strip_jsonc(text: str) -> str:
         else:
             out.append(c)
             i += 1
-    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+    return drop_trailing_commas("".join(out))
+
+
+def drop_trailing_commas(text: str) -> str:
+    # A comma followed only by whitespace and } or ] (outside strings).
+    out = []
+    i, n = 0, len(text)
+    in_str = False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+            out.append(c)
+        elif c == ",":
+            j = i + 1
+            while j < n and text[j] in " \t\r\n":
+                j += 1
+            if j >= n or text[j] not in "}]":
+                out.append(c)
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out)
 
 
 def load_jsonc(path: Path, empty):
@@ -103,11 +135,20 @@ def merge_keybindings(base: list, local: list) -> list:
     return [b for b in local if b not in base] + base
 
 
+KEEP_BACKUPS = 5
+
+
 def sync(name: str, prune, merge, empty, baseline: Path, target: Path, state: Path, dry: bool) -> None:
     live = target / name
     base = load_jsonc(baseline / name, empty)
     prev = load_jsonc(state / name, empty)
-    merged = merge(base, prune(prev, base, load_jsonc(live, empty)))
+    try:
+        current = load_jsonc(live, empty)
+    except json.JSONDecodeError as e:
+        # A typo in the live file must not abort the whole switch.
+        print(f"vscode-sync: {live} is not valid JSON ({e}); left untouched", file=sys.stderr)
+        return
+    merged = merge(base, prune(prev, base, current))
     new = json.dumps(merged, indent=4, ensure_ascii=False) + "\n"
     if live.exists() and live.read_text() == new:
         print(f"vscode-sync: {name} up to date")
@@ -118,6 +159,8 @@ def sync(name: str, prune, merge, empty, baseline: Path, target: Path, state: Pa
         return
     if live.exists():
         shutil.copy2(live, live.with_name(f"{name}.bak-{time.strftime('%Y%m%d-%H%M%S')}"))
+        for old in sorted(target.glob(f"{name}.bak-*"))[:-KEEP_BACKUPS]:
+            old.unlink()
     live.parent.mkdir(parents=True, exist_ok=True)
     live.write_text(new)
     print(f"vscode-sync: {name} updated (previous version backed up)")

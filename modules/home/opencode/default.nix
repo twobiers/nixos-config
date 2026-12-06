@@ -8,6 +8,25 @@
   pkgs,
   ...
 }:
+let
+  cfg = config.my.opencode;
+  opencode = pkgs.unstable.opencode;
+
+  # Each run in its own systemd user scope. Inside sandboxes (bwrap etc.)
+  # there is no user manager, so it runs without the limit there.
+  limited = pkgs.writeShellScript "opencode" ''
+    # "degraded" (some user unit failed) still has a working manager.
+    case "$(${pkgs.systemd}/bin/systemctl --user is-system-running 2>/dev/null)" in
+      running | degraded)
+        exec ${pkgs.systemd}/bin/systemd-run --user --scope --quiet \
+          -p MemoryMax=${cfg.memoryMax} -p MemorySwapMax=0 \
+          --unit "opencode-$(date +%s%N)" \
+          ${lib.getExe opencode} "$@"
+        ;;
+    esac
+    exec ${lib.getExe opencode} "$@"
+  '';
+in
 {
   options.my.opencode = {
     enable = lib.mkEnableOption "opencode with its configuration";
@@ -25,23 +44,19 @@
   config = lib.mkIf config.my.opencode.enable {
     home.packages = [
       (
-        if config.my.opencode.memoryMax == null then
-          pkgs.unstable.opencode
+        if cfg.memoryMax == null then
+          opencode
         else
-          # Each run in its own systemd user scope. Inside sandboxes (bwrap
-          # etc.) there is no user manager, so it runs without the limit.
-          pkgs.writeShellScriptBin "opencode" ''
-            # "degraded" (some user unit failed) still has a working manager.
-            case "$(${pkgs.systemd}/bin/systemctl --user is-system-running 2>/dev/null)" in
-              running | degraded)
-                exec ${pkgs.systemd}/bin/systemd-run --user --scope --quiet \
-                  -p MemoryMax=${config.my.opencode.memoryMax} -p MemorySwapMax=0 \
-                  --unit "opencode-$(date +%s%N)" \
-                  ${lib.getExe pkgs.unstable.opencode} "$@"
-                ;;
-            esac
-            exec ${lib.getExe pkgs.unstable.opencode} "$@"
-          ''
+          # The package with bin/opencode replaced; completions etc. stay.
+          pkgs.symlinkJoin {
+            name = "opencode-limited-${opencode.version}";
+            paths = [ opencode ];
+            postBuild = ''
+              rm $out/bin/opencode
+              ln -s ${limited} $out/bin/opencode
+            '';
+            meta.mainProgram = "opencode";
+          }
       )
     ];
 
