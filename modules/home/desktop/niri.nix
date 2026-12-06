@@ -432,10 +432,11 @@ in
           Mod+Shift+K     { focus-monitor-up; }
           Mod+Shift+L     { focus-monitor-right; }
 
-          Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
-          Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
-          Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }
-          Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+          // Titled so they show in the overlay (the H/J/K/L twins are not).
+          Mod+Shift+Ctrl+Left  hotkey-overlay-title="Move window to monitor left" { move-column-to-monitor-left; }
+          Mod+Shift+Ctrl+Down  hotkey-overlay-title="Move window to monitor below" { move-column-to-monitor-down; }
+          Mod+Shift+Ctrl+Up    hotkey-overlay-title="Move window to monitor above" { move-column-to-monitor-up; }
+          Mod+Shift+Ctrl+Right hotkey-overlay-title="Move window to monitor right" { move-column-to-monitor-right; }
           Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }
           Mod+Shift+Ctrl+J     { move-column-to-monitor-down; }
           Mod+Shift+Ctrl+K     { move-column-to-monitor-up; }
@@ -489,10 +490,12 @@ in
 
           // Size: Minus / Plus, the keys next to the period and next to Ü.
           // (US Mod+= is Shift+0 on German keys.)
-          Mod+Minus       { set-column-width "-10%"; }
-          Mod+Plus        { set-column-width "+10%"; }
-          Mod+Shift+Minus { set-window-height "-10%"; }
-          Mod+Shift+Plus  { set-window-height "+10%"; }
+          // Titled so they show in the overlay (also for floating windows,
+          // e.g. Firefox's Picture-in-Picture; or Mod + right-drag).
+          Mod+Minus       hotkey-overlay-title="Narrower window" { set-column-width "-10%"; }
+          Mod+Plus        hotkey-overlay-title="Wider window" { set-column-width "+10%"; }
+          Mod+Shift+Minus hotkey-overlay-title="Shorter window" { set-window-height "-10%"; }
+          Mod+Shift+Plus  hotkey-overlay-title="Taller window" { set-window-height "+10%"; }
 
           // Floating (Mod+V is DMS's clipboard)
           Mod+Shift+V { toggle-window-floating; }
