@@ -50,6 +50,12 @@ apt:
       echo "All ${#want[@]} apt packages are installed."
     fi
 
+# Install the Ubuntu udev rules in ubuntu/udev and apply them to connected devices
+udev:
+    sudo install -m 644 -t /etc/udev/rules.d ubuntu/udev/*.rules
+    sudo udevadm control --reload
+    sudo udevadm trigger --action=add --subsystem-match=usb
+
 # Ubuntu only (NixOS sets them in modules/nixos/core.nix). Restarting the
 # daemon aborts running builds.
 # Let the system Nix daemon use the flake's binary caches

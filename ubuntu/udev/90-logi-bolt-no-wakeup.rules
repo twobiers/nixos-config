@@ -1,0 +1,3 @@
+# The Logi Bolt receiver (mouse and keyboard) may not wake the PC from
+# suspend: a nudged mouse woke it right away. Wake with the power button.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="c548", ATTR{power/wakeup}="disabled"
