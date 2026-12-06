@@ -10,6 +10,10 @@
   # Only takes effect where Brave is enabled.
   my.desktop.brave.extensions = [ "ghmbeldphafepmbegfdlkpapadhbakde" ]; # Proton Pass
 
+  # DMS's built-in Blue theme (Amber at work). Set again on every switch, so a
+  # theme picked in the UI only lasts until then.
+  my.desktop.dms.settings.currentThemeName = lib.mkDefault "blue";
+
   my.git = {
     name = lib.mkDefault "twobiers";
     email = lib.mkDefault "22715034+twobiers@users.noreply.github.com";

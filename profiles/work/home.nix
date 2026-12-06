@@ -16,6 +16,10 @@
 
   my.kubernetes.enable = lib.mkDefault true;
 
+  # DMS's built-in Amber theme (Blue on personal machines). Set again on every
+  # switch, so a theme picked in the UI only lasts until then.
+  my.desktop.dms.settings.currentThemeName = lib.mkDefault "amber";
+
   # niri monitor setup in the office (more setups: profiles/common/home.nix).
   # TODO: placeholder until checked with `niri msg outputs`.
   my.desktop.niri.setups.office = {

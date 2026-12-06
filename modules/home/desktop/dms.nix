@@ -74,9 +74,8 @@ in
         firstDayOfWeek = -1;
         # Weather for where the machine is (GeoClue, else by IP).
         useAutoLocation = true;
-        # Built-in Amber theme. Set again on every switch, so a theme picked
-        # in the UI only lasts until then.
-        currentThemeName = "amber";
+        # The color theme (currentThemeName) is set per context in
+        # profiles/{personal,work}/home.nix.
         currentThemeCategory = "generic";
         # All of DMS's animations, in ms (popouts and modals follow it while
         # "sync component speeds" is on, the default).
