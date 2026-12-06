@@ -1,4 +1,5 @@
-# Graphical system: GNOME and niri (with DMS) on GDM, PipeWire, printing. Enabled by the
+# Graphical system: GNOME and niri (with DMS) behind Dux Greeter (or GDM),
+# PipeWire, printing. Enabled by the
 # desktop/laptop profiles. Per-device audio tweaks are user-level drop-ins
 # (modules/home/desktop/audio), so they work on Ubuntu too.
 {
@@ -17,6 +18,18 @@ in
     niri.enable = lib.mkEnableOption "the niri session with DMS (Dux Modular Shell), next to GNOME" // {
       default = cfg.enable;
       defaultText = lib.literalExpression "config.my.desktop.enable";
+    };
+    greeter = lib.mkOption {
+      type = lib.types.enum [
+        "dux"
+        "gdm"
+      ];
+      default = if cfg.niri.enable then "dux" else "gdm";
+      defaultText = lib.literalExpression ''if config.my.desktop.niri.enable then "dux" else "gdm"'';
+      description = ''
+        Login screen: Dux Greeter (DMS's lock screen look, on greetd, runs in
+        niri) or GDM. GNOME is a session in both.
+      '';
     };
   };
 
@@ -52,7 +65,26 @@ in
     })
     (lib.mkIf cfg.enable {
       services = {
-        displayManager.gdm.enable = true;
+        displayManager.gdm.enable = cfg.greeter == "gdm";
+        # Its theme, wallpaper and lock screen widgets are copied from the
+        # user's DMS files each time greetd starts.
+        displayManager.dux-greeter = lib.mkIf (cfg.greeter == "dux") {
+          enable = true;
+          compositor.name = "niri";
+          # Same keyboard as the console and X11 default (core.nix), so the
+          # password isn't typed on a US layout.
+          compositor.customConfig = ''
+            input {
+                keyboard {
+                    xkb {
+                        layout "${config.services.xserver.xkb.layout}"
+                        variant "${config.services.xserver.xkb.variant}"
+                    }
+                }
+            }
+          '';
+          configHome = config.users.users.${host.user}.home;
+        };
         desktopManager.gnome.enable = true;
 
         # Trim GNOME: no games, no software center, no online accounts.

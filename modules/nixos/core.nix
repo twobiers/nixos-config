@@ -60,7 +60,8 @@
     "LC_TIME"
   ] (_: lib.mkDefault "de_DE.UTF-8");
 
-  # German keyboard on the console, in GDM and as the X11 default. Inside the
+  # German keyboard on the console, on the login screen (GDM, or Dux Greeter
+  # in desktop.nix) and as the X11 default. Inside the
   # GNOME session the user's input-sources (gnome.nix) apply.
   console.keyMap = lib.mkDefault "de-latin1-nodeadkeys";
   services.xserver.xkb = {

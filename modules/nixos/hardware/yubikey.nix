@@ -23,6 +23,7 @@ in
         "sudo"
         "polkit-1"
       ]
+      # greetd (Dux Greeter) needs no entry: its PAM stack is login's.
       ++ lib.optional config.services.displayManager.gdm.enable "gdm-password"; # login + lock screen
       defaultText = lib.literalMD "login, sudo, polkit-1, and gdm-password with GDM";
       description = ''

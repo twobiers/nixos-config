@@ -101,6 +101,22 @@ in
 
     home.packages = cfg.packages;
 
+    # DMS has no launcher entry for its settings (only IPC), so vicinae and
+    # other launchers can't find them. `dms` comes from the system.
+    xdg.desktopEntries.dms-settings = {
+      name = "DMS Settings";
+      genericName = "Desktop Shell Settings";
+      comment = "Settings of the Dux Modular Shell";
+      exec = "dms ipc call settings open";
+      icon = "dev.duxlabs.shell";
+      terminal = false;
+      categories = [
+        "Settings"
+        "DesktopSettings"
+      ];
+      settings.Keywords = "dms;shell;bar;theme;wallpaper;settings;preferences;";
+    };
+
     xdg.configFile =
       lib.mapAttrs' (id: src: lib.nameValuePair "dms/plugins/${id}" { source = src; }) cfg.plugins
       // {

@@ -25,3 +25,8 @@ dms
 dux-files         # file manager + file chooser in niri (modules/home/desktop/dms.nix)
 dux-search        # file search for DMS's launcher (user service dsearch)
 dux-gop           # CPU/GPU/process monitor CLI
+# Login screen instead of GDM (NixOS: my.desktop.greeter). Pulls in greetd.
+# Once after installing: `sudo dms-greeter enable` (greetd replaces gdm3 as
+# display manager; `sudo dms-greeter uninstall` goes back), then
+# `dms-greeter sync` to copy DMS's theme and wallpaper to it.
+dux-greeter
