@@ -4,7 +4,7 @@
 # After changing recipients: sops updatekeys secrets/<file>.yaml
 keys:
   - &user_tobi age1ek30epcpch76j9llch0tt5r9re735cw35cd806tc6z2qfa8vx5jq6mt5av
-  # - &host_sandbox-vm age1...
+  - &host_tobi-procyde-fw13 age1073hw3l4zf4nqme09jt3w4djl526ufnq9u3ud8f9putcfwdcy4tsv75a6f
 
 creation_rules:
   - path_regex: secrets/common\.yaml$
@@ -22,4 +22,4 @@ creation_rules:
       - age: [*user_tobi]
   - path_regex: secrets/hosts/[^/]+\.yaml$
     key_groups:
-      - age: [*user_tobi] # add the host key here per host
+      - age: [*user_tobi, *host_tobi-procyde-fw13] # add the host key here per host
