@@ -72,7 +72,9 @@ in
           enable = true;
           compositor.name = "niri";
           # Same keyboard as the console and X11 default (core.nix), so the
-          # password isn't typed on a US layout.
+          # password isn't typed on a US layout. Touchpad mirrors the session
+          # config (modules/home/desktop/niri.nix); niri defaults tap-to-click
+          # to off, so without this taps do nothing in the greeter.
           compositor.customConfig = ''
             input {
                 keyboard {
@@ -80,6 +82,11 @@ in
                         layout "${config.services.xserver.xkb.layout}"
                         variant "${config.services.xserver.xkb.variant}"
                     }
+                }
+                touchpad {
+                    tap
+                    natural-scroll
+                    dwt
                 }
             }
           '';

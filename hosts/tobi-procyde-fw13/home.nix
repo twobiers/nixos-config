@@ -5,7 +5,10 @@
     # The laptop screen in niri; the monitor setups (home, office;
     # profiles/*/home.nix) are placed around it.
     desktop.niri.panel = {
-      mode = "2256x1504"; # TODO: or 2880x1920 (then scale 2)
+      # Must be a mode the panel really has: niri falls back to the preferred
+      # one otherwise, and the setup centering then assumes a wrong width
+      # (laptop no longer centered below the BenQ, pokes out under the LG).
+      mode = "2880x1920";
       scale = 1.5;
     };
 
