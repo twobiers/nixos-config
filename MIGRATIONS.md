@@ -200,7 +200,7 @@ A second session next to GNOME on all hosts: `modules/home/desktop/{niri,dms}.ni
       Super-tap bind. Once a niri release after 26.04 is in nixpkgs and the
       PPA's `niri`: drop the input and its overlay line, go back to `niri` in
       `ubuntu/apt-packages.txt` (`sudo apt install niri` replaces niri-git).
-- [ ] Quick Capture was installed through DMS before; its git cache
+- [x] Quick Capture was installed through DMS before; its git cache
       `~/.config/dms/plugins/.repos/` can go once nothing else uses it.
 - [ ] Keep niri or drop it: if it stays, decide whether GNOME stays as a
       fallback session.

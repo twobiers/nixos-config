@@ -50,9 +50,13 @@
           noiseSuppression = {
             enable = true;
             description = "Noise Suppressed Internal Mic";
+            target = "alsa_input.pci-0000_c1_00.6.HiFi__Mic2__source";
           };
         };
-        c920.noiseSuppression.enable = true;
+        c920.noiseSuppression = {
+          enable = true;
+          target = "alsa_input.usb-046d_HD_Pro_Webcam_C920-02.analog-stereo";
+        };
       };
 
       # Docked: Jabra, else the FiiO; mic: Jabra, else webcam, else built-in.

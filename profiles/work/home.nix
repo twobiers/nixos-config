@@ -8,7 +8,7 @@
   my.git = {
     name = lib.mkDefault "twobiers"; # TODO: work identity
     email = lib.mkDefault "22715034+twobiers@users.noreply.github.com"; # TODO: work email
-    # signingKey = "ssh-ed25519 AAAA...";
+    signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKVhftsDYiSsqZG/bFl/a8rDWTTUYdFpiSJFdBxzMtTL";
   };
 
   # SSH keys (and git signing) come from 1Password's agent.
