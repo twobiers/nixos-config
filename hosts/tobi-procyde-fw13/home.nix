@@ -2,8 +2,8 @@
 { pkgs, ... }:
 {
   my = {
-    # The laptop screen in niri; the monitor setups (home, office;
-    # profiles/*/home.nix) are placed around it.
+    # The laptop screen in niri; the monitor setups (home; profiles/*/home.nix)
+    # and the office widescreen are placed around it.
     desktop.niri.panel = {
       # Must be a mode the panel really has: niri falls back to the preferred
       # one otherwise, and the setup centering then assumes a wrong width

@@ -20,14 +20,13 @@
   # switch, so a theme picked in the UI only lasts until then.
   my.desktop.dms.settings.currentThemeName = lib.mkDefault "amber";
 
-  # niri monitor setup in the office (more setups: profiles/common/home.nix).
-  # TODO: placeholder until checked with `niri msg outputs`.
-  my.desktop.niri.setups.office = {
-    laptop = "left"; # TODO: or "right", of the widescreen
-    monitors."TODO make model serial 3" = {
-      mode = "3440x1440"; # TODO
-      scale = 1;
-    };
+  # The office widescreen (more setups: profiles/common/home.nix). Not a
+  # setups entry: side-by-side setups align bottom edges, which would raise
+  # the screen 320 logical px from the desk's layout (niri's default, top
+  # edges aligned). No position, so niri keeps placing it like that.
+  my.desktop.niri.outputs."LG Electronics LG ULTRAWIDE 404NTBK65021" = {
+    mode = "3840x1600";
+    scale = 1;
   };
 
   # Company clusters: one encrypted bundle (all OIDC contexts), split into
