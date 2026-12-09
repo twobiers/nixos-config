@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "procyde-bifrost/PIA-1",
   "default_agent": "build",
   "update": "disable",
   "plugins": [
@@ -27,7 +28,7 @@
     },
     "procyde-bifrost": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "PROCYDE Biforst",
+      "name": "PROCYDE Bifrost",
       "options": {
         "baseURL": "@BIFROST_URL@"
       },
