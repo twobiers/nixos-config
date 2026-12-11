@@ -41,6 +41,7 @@ in
         age
         bat
         devenv
+        dyff
         eza
         fd
         fzf
