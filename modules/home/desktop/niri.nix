@@ -355,6 +355,31 @@ in
           open-floating true
       }
 
+      // Pin apps to monitors; the rule is skipped while the monitor is
+      // disconnected. The BenQ name matches the home setup in profiles/common/home.nix.
+      window-rule {
+          match app-id=r#"firefox$"#
+          open-on-output "PNP(BNQ) BenQ PD2700U ETN4P00736SL0"
+      }
+
+      window-rule {
+          match app-id=r#"^brave-office\.procyde\.online__"#
+          open-on-output "eDP-1"
+      }
+
+      // Blank scaffolding for the everyday apps; properties as needed.
+      window-rule {
+          match app-id=r#"^kitty$"#
+      }
+
+      window-rule {
+          match app-id=r#"^code$"#
+      }
+
+      window-rule {
+          match app-id=r#"^spotify$"#
+      }
+
       binds {
           // Overview of all binds: Mod+? (? is Shift+ß on German keys).
           Mod+Shift+ssharp { show-hotkey-overlay; }
