@@ -21,5 +21,6 @@
     ./kubernetes
     ./mise.nix
     ./proton-pass.nix
+    ./games.nix
   ];
 }

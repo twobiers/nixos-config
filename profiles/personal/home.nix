@@ -14,6 +14,9 @@
   # theme picked in the UI only lasts until then.
   my.desktop.dms.settings.currentThemeName = lib.mkDefault "blue";
 
+  # Minecraft and friends (modules/home/games.nix), wherever there's a screen.
+  my.games.enable = lib.mkDefault (host.formFactor != "headless");
+
   my.git = {
     name = lib.mkDefault "twobiers";
     email = lib.mkDefault "22715034+twobiers@users.noreply.github.com";
