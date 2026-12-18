@@ -19,15 +19,17 @@ itself. Tick items off (or remove them) as you go.
       started from `~/.config/autostart/Nextcloud.desktop`, which Nextcloud
       rewrites while `launchOnSystemStartup=true` in `~/.config/Nextcloud/nextcloud.cfg`;
       both set to off/removed, the package itself is still installed)
-- [ ] vicinae from `/usr/local` (Nix runs it now)
-- [ ] ulauncher (replaced by vicinae) and its config
+- [ ] vicinae from `/usr/local` (dropped 2026-12-18; DMS spotlight is the launcher)
+- [ ] vicinae's user data: `~/.config/vicinae`, `~/.local/share/vicinae`, `~/.cache/vicinae`
+- [ ] ulauncher and its config
 - [ ] zellij config was a Home Manager link and is gone; `~/.local/bin/zellij*` if still there
 - [ ] Old configs of tools no longer used: `~/.config/{sway,waybar,fish,VSCodium,tiling-assistant,ulauncher,powershell}`
 
 ```sh
 rm -rf ~/.local/share/gnome-shell/extensions.pre-hm ~/.config/autostart.pre-hm \
   ~/Applications/Nextcloud-*.AppImage ~/.local/bin/zellij* \
-  ~/.config/{sway,waybar,fish,VSCodium,tiling-assistant,ulauncher,powershell}
+  ~/.config/{sway,waybar,fish,VSCodium,tiling-assistant,ulauncher,powershell} \
+  ~/.config/vicinae ~/.local/share/vicinae ~/.cache/vicinae
 sudo rm -rf /usr/local/bin/vicinae /usr/local/lib/vicinae /usr/local/lib/systemd/user/vicinae.service \
   /usr/local/share/applications/vicinae*.desktop
 sudo apt-get remove ulauncher nextcloud-desktop
@@ -54,8 +56,6 @@ from the company repo `PROCYDE/procyde-nixos`, branch `tobi-config`.
   and extend it. Noise suppression (RNNoise) only on NixOS: the plugin is
   loaded into the system's PipeWire, which on Ubuntu would mix Nix' and
   Ubuntu's C libraries.
-- **vicinae** from its upstream flake (prebuilt package + its cachix cache),
-  for all hosts.
 - System `stateVersion` and Home Manager `stateVersion` stay `26.05`.
 
 ### Phases
@@ -65,7 +65,7 @@ from the company repo `PROCYDE/procyde-nixos`, branch `tobi-config`.
 | 1 | Host registry entry, `hosts/tobi-procyde-fw13/`, hardware config | done |
 | 2 | System modules: desktop, Firefox, Proton VPN, virtualisation, Framework fixes, YubiKey/TPM2/fingerprint, 1Password | done, not built yet |
 | 3 | Shared audio module (devices, priority, RNNoise, hidden nodes) | done, not tested on the laptop |
-| 4 | User level: vicinae, Brave, autostart, GNOME on NixOS, Kubernetes tools, opencode memory limit, VS Code extensions, apps | done, not built yet |
+| 4 | User level: Brave, autostart, GNOME on NixOS, Kubernetes tools, opencode memory limit, VS Code extensions, apps | done, not built yet |
 | 5 | Company data through sops: `/etc/hosts` entries, `hostenv` environments, kubeconfigs, wallpaper, WorkAdventure | done; system secrets still need the laptop's host key |
 | 6 | Cut-over on the laptop | open |
 
@@ -122,8 +122,6 @@ Nothing readable in this repo names company infrastructure; keep it that way
 - GNOME's own SSH agent (gcr) is off, so GUI apps really get 1Password's
   agent (before, gcr overrode `SSH_AUTH_SOCK` in the user session).
 - sshd still runs (it creates the host key for sops) but port 22 is closed.
-- vicinae's input server (reads all keyboard input) is only executable by the
-  `vicinae-input` group, which holds only the desktop user.
 - DNS: dnsmasq now forwards to the servers NetworkManager gets (DHCP, VPN)
   instead of fixed 1.1.1.1/9.9.9.9, so internal names behind a VPN resolve.
   Fixed fallbacks: `my.hostenv.fallbackServers`.
@@ -154,23 +152,14 @@ Nothing readable in this repo names company infrastructure; keep it that way
   names; until then every switch warns, and the filtered sources record from
   the default source. Then check that the expected mic is the default.
 - Dock icons for VS Code and kitty.
-- vicinae paste (input server) and the Firefox/Brave integration.
 - YubiKey for sudo/login, fingerprint enrolment still there, Bluetooth after
   suspend.
 
 ### Ubuntu hosts
 
-- [ ] Let each Ubuntu machine use vicinae's binary cache. vicinae now comes
-      from its upstream flake, which Hydra doesn't build; the flake's own
-      `nixConfig` is ignored because only root is a trusted Nix user there.
-      Without this, `just switch` compiles vicinae (and whisper-cpp) locally.
-      Run once, before the next switch:
-
-```sh
-printf 'extra-substituters = https://vicinae.cachix.org\nextra-trusted-public-keys = vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=\n' \
-  | sudo tee -a /etc/nix/nix.conf
-sudo systemctl restart nix-daemon
-```
+- [ ] vicinae is gone, so its cache can go from `/etc/nix/nix.conf`: delete
+      the `# BEGIN nixos-config caches` block (or the vicinae lines), then
+      `sudo systemctl restart nix-daemon`.
 
 ### Cut-over
 

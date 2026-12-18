@@ -15,11 +15,6 @@
       ];
       trusted-users = [ "@wheel" ];
       auto-optimise-store = true;
-      # vicinae (flake.nix) isn't built by Hydra.
-      extra-substituters = [ "https://vicinae.cachix.org" ];
-      extra-trusted-public-keys = [
-        "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
-      ];
     };
     # `nix run nixpkgs#foo` uses the same nixpkgs as the system.
     registry.nixpkgs.flake = inputs.nixpkgs;

@@ -41,20 +41,6 @@
       url = "github:hthienloc/dms-plugins";
       flake = false;
     };
-
-    # vicinae launcher from upstream: nixpkgs lags behind. No `follows`: built
-    # against its own nixpkgs, so its binary cache (below) has it.
-    vicinae.url = "github:vicinaehq/vicinae";
-  };
-
-  # Used only when the user is trusted (NixOS hosts set it system-wide in
-  # modules/nixos/core.nix). Ubuntu: `just nix-caches` adds them to
-  # /etc/nix/nix.conf, or vicinae builds locally.
-  nixConfig = {
-    extra-substituters = [ "https://vicinae.cachix.org" ];
-    extra-trusted-public-keys = [
-      "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
-    ];
   };
 
   outputs =

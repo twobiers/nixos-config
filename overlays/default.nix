@@ -6,9 +6,6 @@
 
   # Patch or override upstream packages here.
   modifications = final: prev: {
-    # Upstream's prebuilt package (see the vicinae input in flake.nix).
-    vicinae = inputs.vicinae.packages.${final.stdenv.hostPlatform.system}.default;
-
     # niri from git (see the niri input in flake.nix). Its git dependencies
     # are fetched with fixed hashes instead of upstream's builtins.fetchGit,
     # which goes through the user's git config (its https -> ssh rewrite

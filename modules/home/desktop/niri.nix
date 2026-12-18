@@ -17,7 +17,7 @@
 # those binds could never fire. They are moved to keys a German layout has
 # unshifted; Mod+Shift+ß (that is, Mod+?) shows the overview of all binds.
 #
-# Tapping Super alone opens vicinae: needs niri newer than 26.04 (from git,
+# Tapping Super alone opens DMS's app search: needs niri newer than 26.04 (from git,
 # see the niri input in flake.nix).
 {
   config,
@@ -30,7 +30,6 @@ let
 
   # Absolute paths: on Ubuntu the session's PATH may not include the Nix profile.
   terminal = lib.getExe config.programs.kitty.package;
-  vicinae = lib.getExe' config.programs.vicinae.package "vicinae";
 
   # Files DMS writes. `optional`: they only exist once DMS has run.
   dmsIncludes = [
@@ -387,12 +386,12 @@ in
           // Apps
           Mod+T hotkey-overlay-title="Terminal: kitty" { spawn "${terminal}"; }
           Mod+Return hotkey-overlay-title=null { spawn "${terminal}"; }
-          Mod+D hotkey-overlay-title="Launcher: vicinae" { spawn "${vicinae}" "toggle"; }
+          Mod+D hotkey-overlay-title=null { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
           // Super alone. On release, and only when no other key or click came
           // in between, so Super+... binds are unaffected. Not passed on to
           // the focused app.
           Mod pass-through=false hotkey-overlay-title=null {
-              release { spawn "${vicinae}" "toggle"; }
+              release { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
           }
 
           // DMS

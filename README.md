@@ -9,7 +9,7 @@ clean up afterwards, are tracked in `MIGRATIONS.md`.
 
 ```
 flake.nix            inputs (nixos-26.11, nixos-unstable, home-manager, sops-nix,
-                     vicinae, a few non-flake sources) and outputs
+                     niri, a few non-flake sources) and outputs
 hosts/default.nix    host registry: system, user, context, form factor, nixos?
 hosts/<name>/        per-host config: home.nix (+ default.nix, hardware.nix on NixOS)
 profiles/<name>/     bundles mixed into hosts: personal | work, desktop | laptop | headless

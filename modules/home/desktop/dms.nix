@@ -130,8 +130,8 @@ in
 
     home.packages = cfg.packages;
 
-    # DMS has no launcher entry for its settings (only IPC), so vicinae and
-    # other launchers can't find them. `dms` comes from the system.
+    # DMS has no launcher entry for its settings (only IPC), so launchers
+    # can't find them. `dms` comes from the system.
     xdg.desktopEntries.dms-settings = {
       name = "DMS Settings";
       genericName = "Desktop Shell Settings";

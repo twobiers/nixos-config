@@ -34,7 +34,6 @@ in
   };
 
   config = lib.mkMerge [
-    { programs.vicinae.input-server.enable = lib.mkDefault cfg.enable; }
     # Its config.kdl comes from Home Manager (modules/home/desktop/niri.nix).
     # programs.niri also sets up the portals and gnome-keyring, and makes niri
     # the login screen's default session; GDM then remembers the last pick.
@@ -137,17 +136,6 @@ in
 
       # Native Wayland for Electron/Chromium apps.
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
-
-      # vicinae itself is a user app (modules/home/desktop/apps.nix); this is its
-      # input server for pasting, which needs a capability only root can grant.
-      programs.vicinae.input-server.package = pkgs.vicinae;
-      # It can read every /dev/input device (all keystrokes). Upstream makes the
-      # wrapper executable for everyone; only the desktop user may run it here.
-      users.groups.vicinae-input.members = [ host.user ];
-      security.wrappers.vicinae-input-server = lib.mkIf config.programs.vicinae.input-server.enable {
-        group = lib.mkForce "vicinae-input";
-        permissions = lib.mkForce "u+rx,g+x";
-      };
     })
   ];
 }

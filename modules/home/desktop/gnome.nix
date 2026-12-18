@@ -49,7 +49,6 @@ in
           space-bar
           steal-my-focus-window
           tiling-shell
-          vicinae
           window-calls
         ]
         # Ubuntu ships its own dock and tray support.
@@ -135,8 +134,7 @@ in
       ];
       "org/gnome/desktop/peripherals/touchpad".natural-scroll = true;
 
-      # Keyboard shortcuts. Super+Space opens vicinae, so input-source
-      # switching is unbound.
+      # Keyboard shortcuts. Input-source switching is unbound (one layout).
       "org/gnome/desktop/wm/keybindings" = {
         switch-windows = [ "<Alt>Tab" ];
         switch-windows-backward = [ "<Shift><Alt>Tab" ];
@@ -169,18 +167,8 @@ in
       "org/gnome/shell/keybindings".show-screenshot-ui = [ "<Shift><Super>s" ];
       "org/gnome/settings-daemon/plugins/media-keys" = {
         mic-mute = [ "Calculator" ];
-        custom-keybindings = [
-          "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae/"
-        ];
+        custom-keybindings = mkEmptyArray type.string;
       };
-      "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae" =
-        lib.mkIf config.programs.vicinae.enable
-          {
-            name = "vicinae";
-            binding = "<Super>space";
-            # Absolute path: gnome-settings-daemon's PATH may not include the Nix profile.
-            command = "${lib.getExe' config.programs.vicinae.package "vicinae"} toggle";
-          };
 
       # Power and privacy
       "org/gnome/desktop/session".idle-delay = mkUint32 0; # never blank the screen
