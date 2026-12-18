@@ -339,6 +339,12 @@ in
           skip-at-startup
       }
 
+      // All animations at half their default duration: snappy, still visible.
+      // Lower is faster; `off` inside this block disables them.
+      animations {
+          slowdown 0.5
+      }
+
       layout {
           center-focused-column "never"
           preset-column-widths {
