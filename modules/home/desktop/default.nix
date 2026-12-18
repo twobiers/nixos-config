@@ -39,7 +39,7 @@ in
     # NIXOS_OZONE_WL makes Nix's Electron wrappers add the flags (on NixOS
     # also set system-wide, modules/nixos/desktop.nix). An explicit
     # --ozone-platform flag still wins (the Discord snap passes x11; Discord
-    # comes from nixpkgs instead, apps.nix).
+    # comes from nixpkgs on NixOS and the official .deb on Ubuntu, apps.nix).
     home.sessionVariables = electronWayland;
     # Apps started from the desktop, not a shell (environment.d).
     systemd.user.sessionVariables = electronWayland;

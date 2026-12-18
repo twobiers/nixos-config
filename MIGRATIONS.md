@@ -157,6 +157,9 @@ Nothing readable in this repo names company infrastructure; keep it that way
 
 ### Ubuntu hosts
 
+- [ ] Discord: Nix's build can't start on Ubuntu (AppArmor blocks its
+      bubblewrap sandbox), so it comes from the official .deb: `just discord`
+      (again for updates). Remove the snap if still there: `sudo snap remove discord`.
 - [ ] vicinae is gone, so its cache can go from `/etc/nix/nix.conf`: delete
       the `# BEGIN nixos-config caches` block (or the vicinae lines), then
       `sudo systemctl restart nix-daemon`.

@@ -50,6 +50,17 @@ apt:
       echo "All ${#want[@]} apt packages are installed."
     fi
 
+# Ubuntu: install or update Discord from the official .deb (NixOS: apps.nix).
+# Not from Nix there: AppArmor blocks its bubblewrap sandbox.
+discord:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=$(mktemp -d)
+    trap 'rm -rf "$dir"' EXIT
+    curl -fL -o "$dir/discord.deb" 'https://discord.com/api/download?platform=linux&format=deb'
+    chmod 755 "$dir"
+    sudo apt-get install -y "$dir/discord.deb"
+
 # Install the Ubuntu udev rules in ubuntu/udev and apply them to connected devices
 udev:
     sudo install -m 644 -t /etc/udev/rules.d ubuntu/udev/*.rules
