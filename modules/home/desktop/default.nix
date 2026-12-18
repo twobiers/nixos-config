@@ -38,8 +38,8 @@ in
     # Wayland only when the session has one, so GNOME on Xorg is unaffected);
     # NIXOS_OZONE_WL makes Nix's Electron wrappers add the flags (on NixOS
     # also set system-wide, modules/nixos/desktop.nix). An explicit
-    # --ozone-platform flag still wins: the Discord snap passes x11 until
-    # `sudo snap set discord use-x11=false`.
+    # --ozone-platform flag still wins (the Discord snap passes x11; Discord
+    # comes from nixpkgs instead, apps.nix).
     home.sessionVariables = electronWayland;
     # Apps started from the desktop, not a shell (environment.d).
     systemd.user.sessionVariables = electronWayland;

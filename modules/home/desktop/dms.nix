@@ -90,7 +90,25 @@ in
       # Screenshot annotation and screen recording; bound to Print in niri.nix.
       # The tools it lists as requirements follow (pkill is part of the base
       # system everywhere).
-      plugins.quickCapture = "${inputs.dms-plugins}/quickCapture";
+      #
+      # Patched to copy screenshots as image/png only. Upstream copies through
+      # DMS's clipboard.copyFile, which also offers the file as a document
+      # portal URI (text/uri-list, x-special/gnome-copied-files). Apps that
+      # prefer the file (Electron, e.g. Discord) then upload an empty file:
+      # snaps can't see the host's portal entry, and the plugin deletes the
+      # temp file 10 s after copying anyway.
+      plugins.quickCapture = pkgs.runCommand "dms-plugin-quickCapture" { } ''
+        cp -r ${inputs.dms-plugins}/quickCapture $out
+        chmod -R u+w $out
+        # The upstream function stays, renamed and unused.
+        substituteInPlace $out/components/core/QuickCaptureActions.qml \
+          --replace-fail 'function copyFileToClipboard(tempOut, callback) {' \
+            'function copyFileToClipboard(tempOut, callback) {
+                Proc.runCommand("quickCapture.copyPng", ["sh", "-c", "${lib.getExe' pkgs.wl-clipboard "wl-copy"} --type image/png < \"$1\" >/dev/null 2>&1", "_", tempOut], (out, code) => callback(code === 0 ? "" : (out || "wl-copy failed"), code));
+            }
+
+            function copyFileToClipboardViaDms(tempOut, callback) {'
+      '';
       packages = with pkgs; [
         ffmpeg # video thumbnails
         imagemagick # WebP/JPEG export, OCR/QR crop
@@ -141,6 +159,19 @@ in
             "org.freedesktop.impl.portal.FileChooser" = "dfiles;gtk;";
             "org.freedesktop.impl.portal.Notification" = "gtk;";
             "org.freedesktop.impl.portal.Secret" = "oo7-portal;gnome-keyring;";
+          };
+        };
+
+        # Dux Files as the default file manager in niri. Otherwise kitty's
+        # kitty-open.desktop, which claims inode/directory, wins, and
+        # `xdg-open DIR` (Quick Capture's "Open Folder", ...) opens a terminal.
+        # A desktop-specific list (read before mimeapps.list by xdg-mime and
+        # GLib while XDG_CURRENT_DESKTOP=niri), so GNOME keeps Nautilus and
+        # mimeapps.list stays writable for apps.
+        "niri-mimeapps.list".text = lib.generators.toINI { } {
+          "Default Applications" = {
+            "inode/directory" = "dev.duxlabs.files.desktop";
+            "x-scheme-handler/trash" = "dev.duxlabs.files.desktop";
           };
         };
       };
