@@ -165,10 +165,11 @@ let
     };
   };
 
-  # Mod+1..9 focus a workspace, Mod+Ctrl+1..9 move the column there.
+  # Mod+3..9 focus a workspace by position, Mod+Ctrl+3..9 move the column
+  # there. 1 and 2 are the named workspaces (binds below).
   workspaceBinds = lib.concatMapStringsSep "\n    " (
     n: "Mod+${n} { focus-workspace ${n}; }\n    Mod+Ctrl+${n} { move-column-to-workspace ${n}; }"
-  ) (map toString (lib.range 1 9));
+  ) (map toString (lib.range 3 9));
 in
 {
   options.my.desktop.niri = {
@@ -339,6 +340,12 @@ in
           skip-at-startup
       }
 
+      // Named workspaces for the apps that are always open: they always exist,
+      // sit at the top of the monitor (so they are Mod+1 and Mod+2 there, the
+      // others start at 3) and their apps open on them (window rules below).
+      workspace "chat"
+      workspace "music"
+
       // All animations at half their default duration: snappy, still visible.
       // Lower is faster; `off` inside this block disables them.
       animations {
@@ -382,7 +389,13 @@ in
       }
 
       window-rule {
-          match app-id=r#"^spotify$"#
+          match app-id=r#"^Spotify$"#
+          open-on-workspace "music"
+      }
+
+      window-rule {
+          match app-id=r#"^discord$"#
+          open-on-workspace "chat"
       }
 
       binds {
@@ -499,6 +512,10 @@ in
           Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
           Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
 
+          Mod+1      hotkey-overlay-title="Workspace: chat" { focus-workspace "chat"; }
+          Mod+2      hotkey-overlay-title="Workspace: music" { focus-workspace "music"; }
+          Mod+Ctrl+1 hotkey-overlay-title="Move window to chat" { move-column-to-workspace "chat"; }
+          Mod+Ctrl+2 hotkey-overlay-title="Move window to music" { move-column-to-workspace "music"; }
           ${workspaceBinds}
 
           // Columns. US Mod+[ / Mod+] become Mod+Ö / Mod+Ä (left, right).
