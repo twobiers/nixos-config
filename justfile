@@ -67,6 +67,11 @@ udev:
     sudo udevadm control --reload
     sudo udevadm trigger --action=add --subsystem-match=usb
 
+# Ubuntu, home machines only: resolve the homelab domains via Blocky, even with Proton VPN on
+resolved:
+    sudo install -D -m 644 ubuntu/resolved/homelab.conf /etc/systemd/resolved.conf.d/homelab.conf
+    sudo systemctl restart systemd-resolved
+
 # Edit a secrets file, e.g. `just secrets personal`
 secrets name:
     sops secrets/{{name}}.yaml

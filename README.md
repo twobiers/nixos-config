@@ -72,6 +72,11 @@ Things Home Manager can't provide (login shell, rootless podman's setuid
 helpers, plugins of apt-installed apps) are listed in
 `ubuntu/apt-packages.txt`. `just apt` installs whatever is missing.
 
+On machines that stay at home, `just resolved` installs
+`ubuntu/resolved/homelab.conf`: a systemd-resolved drop-in that sends
+`*.internal` and `*.homelab.twobiers.com` to Blocky (192.168.178.87), also while
+Proton VPN is connected.
+
 ## Secrets (sops-nix)
 
 1. Create or choose an age identity at `~/.config/sops/age/keys.txt`
